@@ -28,7 +28,7 @@ just = "1.59.0"
 yq = "4.54.3"
 
 # Runtime, Cloud & Assistant Tools
-antigravity-cli = "1.5.19"
+antigravity-cli = "1.5.20"
 codex = "0.153.4"
 copilot-cli = "1.0.117"
 gcloud = "585.0.0"
