@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/persistentvolumeclaim_v1.json
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-obsidian
+  namespace: ai
+  annotations:
+    # Do not silently delete downloaded notes and client credentials on prune.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: ceph-block
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

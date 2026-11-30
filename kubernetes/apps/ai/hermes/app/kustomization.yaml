@@ -8,7 +8,11 @@ resources:
   - ./externalsecret.yaml
   - ./httproute.yaml
   - ./rbac.yaml
+  - ./obsidian-pvc.yaml
 configMapGenerator:
+  - name: hermes-obsidian-scripts
+    files:
+      - obsidian-sync.sh
   - name: hermes-config
     files:
       - config.yaml

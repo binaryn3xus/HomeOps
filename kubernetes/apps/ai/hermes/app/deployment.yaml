@@ -26,15 +26,32 @@ spec:
         app.kubernetes.io/instance: hermes
     spec:
       serviceAccountName: hermes
-      # Hermes uses the in-cluster service account token for cluster administration
-      # tasks executed by Cortana and Skippy.
-      automountServiceAccountToken: true
+      # Only Hermes receives cluster-admin credentials, via an explicit mount.
+      # Neither the Obsidian containers nor setup need Kubernetes API access.
+      automountServiceAccountToken: false
       securityContext:
         runAsUser: 10000
         runAsGroup: 10000
         fsGroup: 10000
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
+        # Separate vault and credential directories before subPath mounts resolve.
+        - name: obsidian-directories
+          image: ghcr.io/belphemur/obsidian-headless-sync-docker:0.0.14@sha256:fe239b322426a060de9c2ded70aae23ff175e0b5d57d9a36dec11534b69bb719
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p /state/vault /state/home
+              chmod 700 /state/home
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: obsidian
+              mountPath: /state
         - name: setup
           image: nousresearch/hermes-agent:v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
           command: ["bash", "/tmp/scripts/setup.sh"]
@@ -93,6 +110,8 @@ spec:
               value: /opt/data
             - name: HOME
               value: /opt/data
+            - name: OBSIDIAN_VAULT_PATH
+              value: /notes/obsidian
             - name: DOTNET_ROOT
               value: "/opt/data/dotnet"
             - name: DOTNET_SYSTEM_GLOBALIZATION_INVARIANT
@@ -159,7 +178,78 @@ spec:
               mountPath: /opt/data
             - name: tmp
               mountPath: /tmp
+            - name: hermes-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+            - name: obsidian
+              mountPath: /notes/obsidian
+              subPath: vault
+              readOnly: true
+        - name: obsidian-sync
+          # Third-party packaging of the official Obsidian Headless CLI. Bypass
+          # its root/s6 entrypoint; use the pod's unprivileged UID/GID directly.
+          image: ghcr.io/belphemur/obsidian-headless-sync-docker:0.0.14@sha256:fe239b322426a060de9c2ded70aae23ff175e0b5d57d9a36dec11534b69bb719
+          command: ["/bin/sh", "/scripts/obsidian-sync.sh"]
+          env:
+            - name: HOME
+              value: /config
+            - name: XDG_CONFIG_HOME
+              value: /config/.config
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          # Waiting for bootstrap does not block readiness, but a crashing
+          # regular sidecar can make the entire pod unready.
+          volumeMounts:
+            - name: obsidian
+              mountPath: /vault
+              subPath: vault
+            - name: obsidian
+              mountPath: /config
+              subPath: home
+            - name: obsidian-scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: obsidian-tmp
+              mountPath: /tmp
       volumes:
+        # Preserve conventional in-cluster authentication only for Hermes.
+        - name: hermes-api-access
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3600
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        apiVersion: v1
+                        fieldPath: metadata.namespace
+        - name: obsidian
+          persistentVolumeClaim:
+            claimName: hermes-obsidian
+        - name: obsidian-scripts
+          configMap:
+            name: hermes-obsidian-scripts
+        - name: obsidian-tmp
+          emptyDir: {}
         - name: data
           persistentVolumeClaim:
             claimName: hermes-data
