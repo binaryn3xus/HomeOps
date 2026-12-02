@@ -12,3 +12,7 @@
 # Areas
 - name: area/parents-server
   color: "A855F7"
+
+# Special
+- name: special/hold
+  color: "ff1900"
