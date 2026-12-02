@@ -29,10 +29,6 @@ spec:
         effect: NoSchedule
 
     server:
-      image:
-        repository: ghcr.io/binaryn3xus/satisfactory-server
-        tag: latest
-        pullPolicy: Always
       config:
         serverName: "UNSC-Proving-Grounds"
         gamePort: 7779
