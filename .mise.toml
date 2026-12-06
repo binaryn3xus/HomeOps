@@ -25,6 +25,7 @@ talos = "1.14.7"
 "aqua:mitsuhiko/minijinja" = "3.1.0"
 jq = "1.8.2"
 just = "1.59.0"
+vals = "0.52.0"
 yq = "4.54.3"
 
 # Runtime, Cloud & Assistant Tools

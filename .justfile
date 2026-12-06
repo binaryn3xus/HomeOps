@@ -13,7 +13,7 @@ default:
 
 [private]
 template file *args:
-    minijinja-cli -a none "{{ file }}" {{ args }} | ./az-inject.sh
+    minijinja-cli -a none "{{ file }}" {{ args }} | vals eval
 
 # --- Quick Shortcuts ---
 [doc('Force Flux to reconcile the cluster from Git')]

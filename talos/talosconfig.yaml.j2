@@ -9,6 +9,6 @@ contexts:
             - 10.0.30.11
             - 10.0.30.12
             - 10.0.30.13
-        ca: azkv://K8sHomeOpsKeyVault/Talos-Machine-CA-Crt
-        crt: azkv://K8sHomeOpsKeyVault/Talos-Config-Crt
-        key: azkv://K8sHomeOpsKeyVault/Talos-Config-Key
+        ca: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Machine-CA-Crt
+        crt: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Config-Crt
+        key: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Config-Key

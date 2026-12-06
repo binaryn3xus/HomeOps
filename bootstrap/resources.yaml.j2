@@ -5,5 +5,5 @@ metadata:
   name: azure-keyvault-secret
   namespace: external-secrets
 stringData:
-  ClientID: azkv://K8sHomeOpsKeyVault/Azure-Keyvault-Client-Id
-  ClientSecret: azkv://K8sHomeOpsKeyVault/Azure-Keyvault-Client-Secret
+  ClientID: ref+azurekeyvault://K8sHomeOpsKeyVault/Azure-Keyvault-Client-Id
+  ClientSecret: ref+azurekeyvault://K8sHomeOpsKeyVault/Azure-Keyvault-Client-Secret

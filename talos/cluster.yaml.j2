@@ -4,9 +4,9 @@ debug: false
 persist: true
 
 machine:
-  token: azkv://K8sHomeOpsKeyVault/Talos-Machine-Token
+  token: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Machine-Token
   ca:
-    crt: azkv://K8sHomeOpsKeyVault/Talos-Machine-CA-Crt
+    crt: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Machine-CA-Crt
   certSANs:
     - 127.0.0.1
     - 10.0.30.30
@@ -86,11 +86,11 @@ machine:
 
 cluster:
   ca:
-    crt: azkv://K8sHomeOpsKeyVault/Talos-Cluster-CA-Crt
+    crt: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Cluster-CA-Crt
   clusterName: kubernetes
   controlPlane:
     endpoint: https://10.0.30.30:6443
-  id: azkv://K8sHomeOpsKeyVault/Talos-Cluster-Id
+  id: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Cluster-Id
   network:
     cni:
       name: none
@@ -99,8 +99,8 @@ cluster:
       - 10.69.0.0/16
     serviceSubnets:
       - 10.96.0.0/16
-  secret: azkv://K8sHomeOpsKeyVault/Talos-Cluster-Secret
-  token: azkv://K8sHomeOpsKeyVault/Talos-Cluster-Token
+  secret: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Cluster-Secret
+  token: ref+azurekeyvault://K8sHomeOpsKeyVault/Talos-Cluster-Token
 ---
 apiVersion: v1alpha1
 kind: EtcFileConfig

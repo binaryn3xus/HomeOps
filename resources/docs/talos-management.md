@@ -92,7 +92,7 @@ flowchart TD
 
 ## 3. Secret Management in Azure Key Vault
 
-All cluster secrets are stored in Azure Key Vault and dynamically injected at render time via `az-inject.sh` using `azkv://<vault-name>/<secret-name>` references.
+All cluster secrets are stored in Azure Key Vault and dynamically injected at render time via `vals` using `ref+azurekeyvault://<vault-name>/<secret-name>` references.
 
 ### Key Vault Secret Inventory
 
