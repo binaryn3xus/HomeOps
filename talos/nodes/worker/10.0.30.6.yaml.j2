@@ -5,10 +5,6 @@ machine:
   install:
     diskSelector:
       wwid: "eui.0025388a81b3ccee"
-    # Needed for NVIDIA GPU Gen 3+ support
-    extraKernelArgs:
-      - pcie_aspm=off
-      - nvidia.NVreg_RegistryDwords="PowerMizerEnable=0x1; PerfLevelSrc=0x2222; PowerMizerDefaultAC=0x1"
   network:
     hostname: fleetcom-node4
     interfaces:

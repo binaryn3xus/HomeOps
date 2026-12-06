@@ -22,26 +22,6 @@ machine:
       port: 7445
     rbac: true
     stableHostname: true
-  files:
-    - op: create
-      path: /etc/cri/conf.d/20-customization.part
-      content: |
-        [plugins."io.containerd.grpc.v1.cri".registry]
-          config_path = "/etc/cri/conf.d/hosts"
-          max_concurrent_downloads = 10
-        [plugins."io.containerd.cri.v1.images"]
-          discard_unpacked_layers = false
-        [plugins."io.containerd.cri.v1.runtime"]
-          device_ownership_from_security_context = true
-    - op: overwrite
-      path: /etc/nfsmount.conf
-      permissions: 0o644
-      content: |
-        [ NFSMount_Global_Options ]
-        nfsvers=4.1
-        hard=True
-        nconnect=16
-        noatime=True
   kubelet:
     defaultRuntimeSeccompProfileEnabled: true
     disableManifestsDirectory: true
@@ -121,3 +101,24 @@ cluster:
       - 10.96.0.0/16
   secret: azkv://K8sHomeOpsKeyVault/Talos-Cluster-Secret
   token: azkv://K8sHomeOpsKeyVault/Talos-Cluster-Token
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: nfsmount.conf
+mode: 0o644
+contents: |
+  [ NFSMount_Global_Options ]
+  nfsvers=4.1
+  hard=True
+  nconnect=16
+  noatime=True
+---
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: containerd
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+    max_concurrent_downloads = 10
+  [plugins."io.containerd.cri.v1.runtime"]
+    device_ownership_from_security_context = true

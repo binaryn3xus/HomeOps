@@ -5,10 +5,6 @@ machine:
   install:
     diskSelector:
       wwid: "eui.335a48304d3435480025385800000001"
-    wipe: true
-    extraKernelArgs:
-      - pcie_aspm=off
-      - nvidia.NVreg_RegistryDwords="PowerMizerEnable=0x1; PerfLevelSrc=0x2222; PowerMizerDefaultAC=0x1"
   network:
     hostname: fleetcom-node5
     interfaces:
