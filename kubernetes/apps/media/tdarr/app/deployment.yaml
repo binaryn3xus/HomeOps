@@ -62,7 +62,7 @@ spec:
               memory: 2Gi
             limits:
               cpu: 2000m
-              memory: 4Gi
+              memory: 12Gi
               gpu.intel.com/i915: "1"
           securityContext:
             privileged: true
@@ -81,4 +81,6 @@ spec:
           persistentVolumeClaim:
             claimName: synology-media
         - name: temp
-          emptyDir: {}
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi

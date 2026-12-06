@@ -66,7 +66,7 @@ spec:
               memory: 512Mi
             limits:
               cpu: 6000m
-              memory: 2Gi
+              memory: 10Gi
               gpu.intel.com/i915: "1"
           volumeMounts:
             - name: media
@@ -78,4 +78,6 @@ spec:
           persistentVolumeClaim:
             claimName: synology-media
         - name: temp
-          emptyDir: {}
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi

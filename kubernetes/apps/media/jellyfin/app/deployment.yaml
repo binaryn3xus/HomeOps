@@ -80,7 +80,7 @@ spec:
               memory: 2Gi
               gpu.intel.com/i915: "1"
             limits:
-              memory: 6Gi
+              memory: 14Gi
               gpu.intel.com/i915: "1"
           volumeMounts:
             - name: config
@@ -106,6 +106,10 @@ spec:
         - name: cache
           emptyDir: {}
         - name: transcode
-          emptyDir: {}
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

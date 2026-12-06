@@ -27,6 +27,17 @@ spec:
     hostnameExpr: namespace
     usernameExpr: namespace + '-' + policyName
   moverDefaults:
+    nodeSelector:
+      node-role.kubernetes.io/worker: ""
+    tolerations:
+      - key: sku
+        operator: Equal
+        value: gpu
+        effect: NoSchedule
+      - key: sku
+        operator: Equal
+        value: gaming
+        effect: NoSchedule
     securityContext:
       runAsUser: 1000
       runAsGroup: 1000
