@@ -37,7 +37,7 @@ spec:
               mountPath: /tmp/encoding.xml
               subPath: encoding.xml
         - name: hdhomerun-xmltv
-          image: quay.io/curl/curl:8.23.0
+          image: quay.io/curl/curl:8.24.0
           restartPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
