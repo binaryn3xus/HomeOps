@@ -40,7 +40,6 @@ spec:
         autoSaveNum: 5
         autoSaveInterval: 300
         autoPause: true
-        extraArgs: "-ini:Engine:[SystemSettings]:FG.DedicatedServer.AllowInsecureLocalAccess=1"
         steam:
           branch: public
           updateOnStart: true
@@ -59,6 +58,7 @@ spec:
     portal:
       enabled: true
       port: 8081
+      onlinePioneers: "private"
       adminPassword:
         existingSecret: satisfactory-secrets
         secretKey: ADMIN_PASSWORD
@@ -70,6 +70,8 @@ spec:
             sectionName: https
         hostnames:
           - satisfactory-saves.unscfleet.com
+      serviceMonitor:
+        enabled: true
 
     sftp:
       enabled: false

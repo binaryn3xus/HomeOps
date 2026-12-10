@@ -82,6 +82,7 @@ spec:
     portal:
       enabled: true
       port: 8081
+      onlinePioneers: "private"
       frmApiUrl: "http://127.0.0.1:8080"
       adminPassword:
         existingSecret: satisfactory-test-secrets
@@ -94,6 +95,8 @@ spec:
             sectionName: https
         hostnames:
           - satisfactory-test-saves.unscfleet.com
+      serviceMonitor:
+        enabled: true
 
     service:
       game:
