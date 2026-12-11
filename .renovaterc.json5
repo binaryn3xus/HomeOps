@@ -321,7 +321,6 @@
       labels: [
         'area/parents-server',
       ],
-      minimumReleaseAge: '1 days',
       automerge: false,
     },
 
