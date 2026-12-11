@@ -31,7 +31,7 @@ yq = "4.54.3"
 # Runtime, Cloud & Assistant Tools
 antigravity-cli = "1.5.29"
 codex = "0.153.4"
-copilot-cli = "1.0.124"
+copilot-cli = "1.0.125"
 gcloud = "585.0.0"
 gh = "2.107.0"
 node = "26.15.0"
