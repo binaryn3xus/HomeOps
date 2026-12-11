@@ -4,7 +4,7 @@ services:
   #######
   portainer:
     container_name: portainer
-    image: portainer/portainer-ce:2.45.4
+    image: portainer/portainer-ce:2.45.5
     hostname: portainer
     restart: always
     volumes:
