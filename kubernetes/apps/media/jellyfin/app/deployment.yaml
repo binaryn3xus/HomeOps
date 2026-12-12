@@ -44,7 +44,7 @@ spec:
             - |
               while true; do
                 auth=$(curl -fsSL --max-time 10 http://10.0.20.65/discover.json | sed -n 's/.*"DeviceAuth":"\([^"]*\)".*/\1/p')
-                if [ -n "$auth" ] && curl -fsSL --max-time 30 "https://api.hdhomerun.com/api/xmltv?DeviceAuth=${auth}" -o /cache/hdhomerun.xml.tmp && grep -q "<tv" /cache/hdhomerun.xml.tmp; then
+                if [ -n "$$auth" ] && curl -fsSL --max-time 30 "https://api.hdhomerun.com/api/xmltv?DeviceAuth=$${auth}" -o /cache/hdhomerun.xml.tmp && grep -q "<tv" /cache/hdhomerun.xml.tmp; then
                   mv /cache/hdhomerun.xml.tmp /cache/hdhomerun.xml
                   echo "$(date -Iseconds) Updated /cache/hdhomerun.xml"
                   sleep 14400
