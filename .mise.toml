@@ -29,7 +29,7 @@ vals = "0.53.0"
 yq = "4.54.3"
 
 # Runtime, Cloud & Assistant Tools
-antigravity-cli = "1.5.29"
+antigravity-cli = "1.5.30"
 codex = "0.153.4"
 copilot-cli = "1.0.125"
 gcloud = "585.0.0"
