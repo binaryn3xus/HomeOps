@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <EncodingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- Store transcodes in RAM (/transcode tmpfs) and keep 15m (900s) of HLS segments for rewind -->
+  <TranscodingTempPath>/transcode</TranscodingTempPath>
+  <EnableSegmentDeletion>true</EnableSegmentDeletion>
+  <SegmentKeepSeconds>900</SegmentKeepSeconds>
+
   <!-- Use QSV for best Intel performance -->
   <HardwareAccelerationType>qsv</HardwareAccelerationType>
-  <QSVDevice>/dev/dri/renderD128</QSVDevice>
+  <QsvDevice>/dev/dri/renderD128</QsvDevice>
   
   <!-- Enable Tone Mapping for HDR Content -->
   <EnableTonemapping>true</EnableTonemapping>

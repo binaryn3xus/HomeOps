@@ -30,6 +30,9 @@ spec:
               mkdir -p /config/config
               cp /tmp/encoding.xml /config/config/encoding.xml
               chown 568:568 /config/config/encoding.xml
+              if [ -f /config/config/livetv.xml ]; then
+                sed -i 's|<AllowStreamSharing>true</AllowStreamSharing>|<AllowStreamSharing>false</AllowStreamSharing>|g' /config/config/livetv.xml
+              fi
           volumeMounts:
             - name: config
               mountPath: /config
@@ -113,7 +116,7 @@ spec:
               memory: 2Gi
               gpu.intel.com/i915: "1"
             limits:
-              memory: 14Gi
+              memory: 20Gi
               gpu.intel.com/i915: "1"
           volumeMounts:
             - name: config
@@ -141,7 +144,7 @@ spec:
         - name: transcode
           emptyDir:
             medium: Memory
-            sizeLimit: 8Gi
+            sizeLimit: 12Gi
         - name: tmp
           emptyDir:
             medium: Memory
