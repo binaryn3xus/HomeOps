@@ -26,7 +26,7 @@ talos = "1.14.8"
 jq = "1.8.2"
 just = "1.59.0"
 vals = "0.53.0"
-yq = "4.54.3"
+yq = "4.55.1"
 
 # Runtime, Cloud & Assistant Tools
 antigravity-cli = "1.5.30"
