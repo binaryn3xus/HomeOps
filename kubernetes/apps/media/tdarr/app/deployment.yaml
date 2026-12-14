@@ -20,7 +20,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: app
-          image: ghcr.io/haveagitgat/tdarr:3.12.00@sha256:335e6744d751a96633732fc45aa3e16b895d25ba20525b7179866c4b697203ff
+          image: ghcr.io/haveagitgat/tdarr:3.13.00@sha256:2a77b7a641e1d9b10e59d51b6cd3d118529f821328be4cefeb08b496704e19fc
           env:
             - name: TZ
               value: "America/New_York"
