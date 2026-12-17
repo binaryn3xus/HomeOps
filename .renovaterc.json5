@@ -27,6 +27,17 @@
       ],
       datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}docker{{/if}}',
     },
+    {
+      customType: 'regex',
+      description: 'Process Hermes bootstrap tool versions',
+      managerFilePatterns: [
+        '/^kubernetes\\/apps\\/ai\\/hermes\\/app\\/tools\\.toml$/',
+      ],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*\\w+\\s*=\\s*"(?<currentValue>[^"]+)"',
+      ],
+      datasourceTemplate: '{{{datasource}}}',
+    },
   ],
   packageRules: [
     {
@@ -288,6 +299,21 @@
         'nousresearch/hermes-agent',
       ],
       allowedVersions: '/^v(?!20\\d{2}\\.)\\d+\\.\\d+\\.\\d+$/',
+    },
+    {
+      description: 'Keep Hermes bootstrap tools in a separate Renovate stream',
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchFileNames: [
+        'kubernetes/apps/ai/hermes/app/tools.toml',
+      ],
+      groupName: 'Hermes bootstrap tools',
+      groupSlug: 'hermes-bootstrap-tools',
+      additionalBranchPrefix: 'hermes-tools-',
+      commitMessagePrefix: 'feat(ai/hermes):',
+      commitMessageTopic: 'bootstrap tools',
+      automerge: false,
     },
     {
       matchUpdateTypes: [

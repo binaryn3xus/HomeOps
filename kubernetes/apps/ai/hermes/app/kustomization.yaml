@@ -9,23 +9,18 @@ resources:
   - ./httproute.yaml
   - ./rbac.yaml
 configMapGenerator:
-  - name: hermes-config
+  - name: hermes-managed-config
     files:
-      - config.yaml
+      - config.yaml=managed-config.yaml
   - name: hermes-scripts
     files:
       - setup.sh
       - git-askpass.sh
-  - name: hermes-souls
+  # This is deliberately separate from hermes-scripts. Renovate updates it, but
+  # Hermes only consumes the new versions during a deliberate future rollout.
+  - name: hermes-tool-versions
     files:
-      - souls/cortana.md
-      - souls/skippy.md
-      - souls/superintendent.md
-  - name: hermes-skills
-    files:
-      - homelab-operations-SKILL.md=skills/devops/homelab-operations/SKILL.md
-      - homelab-operations-game-server-status-probes.md=skills/devops/homelab-operations/references/game-server-status-probes.md
-      - homelab-operations-sitrep-and-network-diagnostics.md=skills/devops/homelab-operations/references/sitrep-and-network-diagnostics.md
+      - tools.toml
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

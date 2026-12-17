@@ -5,54 +5,109 @@ set -euo pipefail
 DOTNET_VERSION="10.0"
 HERMES_DATA="/opt/data"
 DOTNET_ROOT="$HERMES_DATA/dotnet"
+TOOLS_TOML="/tmp/tool-versions/tools.toml"
+DOWNLOAD_DIR="$(mktemp -d)"
+
+cleanup() {
+    rm -rf "$DOWNLOAD_DIR"
+}
+trap cleanup EXIT
 
 echo "🌿 Hermes Clean Setup Starting..."
 
+# The version manifest is intentionally independent from this script. Renovate
+# can update it without restarting Hermes; the changed tools install on the
+# next deliberate Deployment rollout. Parse it once to keep setup simple and
+# fail before downloading anything if the manifest is malformed.
+declare -A TOOL_VERSIONS=()
+while IFS='=' read -r tool_name tool_version_value; do
+    TOOL_VERSIONS["$tool_name"]="$tool_version_value"
+done < <(/opt/hermes/.venv/bin/python - "$TOOLS_TOML" <<'PY'
+import sys
+import tomllib
+
+manifest = sys.argv[1]
+with open(manifest, "rb") as handle:
+    tools = tomllib.load(handle).get("tools", {})
+if not isinstance(tools, dict) or not tools:
+    raise SystemExit(f"Missing [tools] table in {manifest}")
+for name, version in tools.items():
+    if not isinstance(name, str) or not name.replace("_", "").isalnum() or not isinstance(version, str) or not version:
+        raise SystemExit(f"Invalid tool entry {name!r} in {manifest}")
+    print(f"{name}={version}")
+PY
+)
+
+tool_version() {
+    local tool_name="$1"
+    if [[ ! -v "TOOL_VERSIONS[$tool_name]" ]]; then
+        echo "Missing version for $tool_name in $TOOLS_TOML" >&2
+        exit 1
+    fi
+    printf '%s\n' "${TOOL_VERSIONS[$tool_name]}"
+}
+
+case "$(uname -m)" in
+    x86_64) ARCH="amd64" ;;
+    *) echo "Unsupported Hermes bootstrap architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+download() {
+    local url="$1"
+    local destination="$2"
+    curl -fsSL --retry 3 --retry-all-errors -o "$destination" "$url"
+}
+
+install_binary() {
+    local source="$1"
+    local destination="$2"
+    install -m 0755 "$source" "$destination"
+}
+
 # 1. Ensure directories exist
+# Hermes owns config.yaml, SOUL.md, active_profile, skills/ and memories/ on the PVC
+# (backed up by Kopiur); this script only provides infrastructure plumbing.
 mkdir -p "$DOTNET_ROOT"
-mkdir -p "$HERMES_DATA/profiles"
-mkdir -p "$HERMES_DATA/profiles/cortana"
-mkdir -p "$HERMES_DATA/profiles/skippy"
-mkdir -p "$HERMES_DATA/profiles/networker"
-mkdir -p "$HERMES_DATA/profiles/coder"
-mkdir -p "$HERMES_DATA/skills"
-mkdir -p "$HERMES_DATA/git-skills"
-mkdir -p "$HERMES_DATA/memories"
 mkdir -p "$HERMES_DATA/bin"
 
 # Git uses GIT_ASKPASS for HTTPS credentials. The helper reads the token only
 # at invocation time, so credentials are not written to git config, remotes,
 # or the persistent volume.
 install -m 0700 /tmp/scripts/git-askpass.sh "$HERMES_DATA/bin/git-askpass"
-git config --global credential.helper ""
-git config --global credential.useHttpPath true
+# The init container runs as root while Hermes runs with HOME=/opt/data. Write
+# directly to the persistent home so both environments share this behavior.
+git config --file "$HERMES_DATA/.gitconfig" credential.helper ""
+git config --file "$HERMES_DATA/.gitconfig" credential.useHttpPath true
 
-# 2. Master Config & Souls Setup
-if [ -f "/tmp/config-source/config.yaml" ]; then
-    echo "📝 Synchronizing master configuration..."
-    cp /tmp/config-source/config.yaml "$HERMES_DATA/config.yaml"
+# 2. One-time cleanup of legacy GitOps-managed artifacts on the existing PVC
+# Profiles used to symlink to the shared config.yaml; turn them into independent real files.
+if [ -d "$HERMES_DATA/profiles" ]; then
+    find "$HERMES_DATA/profiles" -mindepth 1 -maxdepth 1 -type d | while read -r profile_dir; do
+        if [ -L "$profile_dir/config.yaml" ]; then
+            echo "🔓 Detaching symlinked config.yaml for $(basename "$profile_dir")..."
+            cp -L "$profile_dir/config.yaml" "$profile_dir/config.yaml.tmp"
+            mv "$profile_dir/config.yaml.tmp" "$profile_dir/config.yaml"
+        fi
+    done
+fi
+# Remove the stale GitOps skills copy once. Keeping a marker prevents a later
+# app-managed directory with the same name from being deleted on every rollout.
+LEGACY_CLEANUP_MARKER="$HERMES_DATA/.gitops-artifacts-cleaned-v1"
+if [ ! -e "$LEGACY_CLEANUP_MARKER" ]; then
+    rm -rf "$HERMES_DATA/git-skills"
+    touch "$LEGACY_CLEANUP_MARKER"
 fi
 
-if [ -d "/tmp/souls" ]; then
-    echo "🧠 Synchronizing agent personas (Souls)..."
-    [ -f "/tmp/souls/cortana.md" ] && cp /tmp/souls/cortana.md "$HERMES_DATA/profiles/cortana/SOUL.md"
-    [ -f "/tmp/souls/skippy.md" ] && cp /tmp/souls/skippy.md "$HERMES_DATA/profiles/skippy/SOUL.md" && cp /tmp/souls/skippy.md "$HERMES_DATA/SOUL.md"
-    [ -f "/tmp/souls/superintendent.md" ] && cp /tmp/souls/superintendent.md "$HERMES_DATA/profiles/networker/SOUL.md"
-    echo "skippy" > "$HERMES_DATA/active_profile"
+# One-time migration for PVC state created before Hermes ran unprivileged. New
+# bootstrap files are ownership-normalized explicitly below instead of walking
+# all app-managed state on every rollout.
+OWNERSHIP_MIGRATION_MARKER="$HERMES_DATA/.ownership-normalized-v1"
+if [ ! -e "$OWNERSHIP_MIGRATION_MARKER" ]; then
+    echo "🔒 Running one-time PVC ownership migration..."
+    chown -R 10000:10000 "$HERMES_DATA"
+    touch "$OWNERSHIP_MIGRATION_MARKER"
+    chown 10000:10000 "$OWNERSHIP_MIGRATION_MARKER"
 fi
-
-if [ -d "/tmp/skills" ]; then
-    echo "📚 Synchronizing GitOps-backed skills..."
-    HOMELAB_OPS_DIR="$HERMES_DATA/git-skills/devops/homelab-operations"
-    mkdir -p "$HOMELAB_OPS_DIR/references"
-    [ -f "/tmp/skills/homelab-operations-SKILL.md" ] && cp /tmp/skills/homelab-operations-SKILL.md "$HOMELAB_OPS_DIR/SKILL.md"
-    [ -f "/tmp/skills/homelab-operations-game-server-status-probes.md" ] && cp /tmp/skills/homelab-operations-game-server-status-probes.md "$HOMELAB_OPS_DIR/references/game-server-status-probes.md"
-    [ -f "/tmp/skills/homelab-operations-sitrep-and-network-diagnostics.md" ] && cp /tmp/skills/homelab-operations-sitrep-and-network-diagnostics.md "$HOMELAB_OPS_DIR/references/sitrep-and-network-diagnostics.md"
-fi
-
-# Normalize PVC ownership so unprivileged Hermes (uid 10000) can manage state.db and sqlite stores
-echo "🔒 Normalizing PVC file ownership..."
-chown -R 10000:10000 "$HERMES_DATA"
 
 # 3. .NET SDK Installation (Persistent)
 if [ ! -x "$DOTNET_ROOT/dotnet" ]; then
@@ -69,25 +124,25 @@ fi
 BIN_DIR="$HERMES_DATA/bin"
 mkdir -p "$BIN_DIR"
 
-KUBECTL_VERSION="v1.37.2"
+KUBECTL_VERSION="$(tool_version kubectl)"
 if [ ! -x "$BIN_DIR/kubectl" ] || [ ! -f "$BIN_DIR/.version-kubectl-$KUBECTL_VERSION" ]; then
     echo "📦 Installing kubectl ($KUBECTL_VERSION)..."
-    curl -fsSL -o "$BIN_DIR/kubectl" "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
-    chmod +x "$BIN_DIR/kubectl"
+    download "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" "$DOWNLOAD_DIR/kubectl"
+    install_binary "$DOWNLOAD_DIR/kubectl" "$BIN_DIR/kubectl"
     rm -f "$BIN_DIR"/.version-kubectl-*
     touch "$BIN_DIR/.version-kubectl-$KUBECTL_VERSION"
 fi
 
-TALOSCTL_VERSION="v1.14.5"
+TALOSCTL_VERSION="$(tool_version talosctl)"
 if [ ! -x "$BIN_DIR/talosctl" ] || [ ! -f "$BIN_DIR/.version-talosctl-$TALOSCTL_VERSION" ]; then
     echo "📦 Installing talosctl ($TALOSCTL_VERSION)..."
-    curl -fsSL -o "$BIN_DIR/talosctl" "https://github.com/siderolabs/talos/releases/download/${TALOSCTL_VERSION}/talosctl-linux-amd64"
-    chmod +x "$BIN_DIR/talosctl"
+    download "https://github.com/siderolabs/talos/releases/download/${TALOSCTL_VERSION}/talosctl-linux-${ARCH}" "$DOWNLOAD_DIR/talosctl"
+    install_binary "$DOWNLOAD_DIR/talosctl" "$BIN_DIR/talosctl"
     rm -f "$BIN_DIR"/.version-talosctl-*
     touch "$BIN_DIR/.version-talosctl-$TALOSCTL_VERSION"
 fi
 
-GH_VERSION="2.103.3"
+GH_VERSION="$(tool_version gh)"
 # Migrate existing standalone gh binary in-place without an extra network fetch
 if [ ! -x "$BIN_DIR/gh.bin" ] && [ -x "$BIN_DIR/gh" ] && [ -f "$BIN_DIR/.version-gh-$GH_VERSION" ]; then
     if [ "$(head -c 2 "$BIN_DIR/gh" 2>/dev/null || true)" != "#!" ]; then
@@ -96,10 +151,10 @@ if [ ! -x "$BIN_DIR/gh.bin" ] && [ -x "$BIN_DIR/gh" ] && [ -f "$BIN_DIR/.version
 fi
 if [ ! -x "$BIN_DIR/gh.bin" ] || [ ! -f "$BIN_DIR/.version-gh-$GH_VERSION" ]; then
     echo "📦 Installing GitHub CLI ($GH_VERSION)..."
-    curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" | tar -xz -C /tmp
-    cp "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" "$BIN_DIR/gh.bin"
-    chmod +x "$BIN_DIR/gh.bin"
-    rm -rf /tmp/gh_*
+    GH_ARCHIVE="$DOWNLOAD_DIR/gh.tar.gz"
+    download "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${ARCH}.tar.gz" "$GH_ARCHIVE"
+    tar -xzf "$GH_ARCHIVE" -C "$DOWNLOAD_DIR"
+    install_binary "$DOWNLOAD_DIR/gh_${GH_VERSION}_linux_${ARCH}/bin/gh" "$BIN_DIR/gh.bin"
     rm -f "$BIN_DIR"/.version-gh-*
     touch "$BIN_DIR/.version-gh-$GH_VERSION"
 fi
@@ -115,76 +170,86 @@ exec /opt/data/bin/gh.bin "$@"
 EOF
 chmod 0755 "$BIN_DIR/gh"
 
-TIRITH_VERSION="v0.5.0"
+TIRITH_VERSION="$(tool_version tirith)"
 if [ ! -x "$BIN_DIR/tirith" ] || [ ! -f "$BIN_DIR/.version-tirith-$TIRITH_VERSION" ]; then
     echo "📦 Installing tirith ($TIRITH_VERSION)..."
-    curl -fsSL "https://github.com/sheeki03/tirith/releases/download/${TIRITH_VERSION}/tirith-x86_64-unknown-linux-gnu.tar.gz" | tar -xz -C "$BIN_DIR" tirith
-    chmod +x "$BIN_DIR/tirith"
+    TIRITH_ARCHIVE="$DOWNLOAD_DIR/tirith.tar.gz"
+    download "https://github.com/sheeki03/tirith/releases/download/${TIRITH_VERSION}/tirith-x86_64-unknown-linux-gnu.tar.gz" "$TIRITH_ARCHIVE"
+    tar -xzf "$TIRITH_ARCHIVE" -C "$DOWNLOAD_DIR" tirith
+    install_binary "$DOWNLOAD_DIR/tirith" "$BIN_DIR/tirith"
     rm -f "$BIN_DIR"/.version-tirith-*
     touch "$BIN_DIR/.version-tirith-$TIRITH_VERSION"
 fi
 
-FLUX_VERSION="2.10.0"
+FLUX_VERSION="$(tool_version flux)"
 if [ ! -x "$BIN_DIR/flux" ] || [ ! -f "$BIN_DIR/.version-flux-$FLUX_VERSION" ]; then
     echo "📦 Installing flux ($FLUX_VERSION)..."
-    curl -fsSL "https://github.com/fluxcd/flux2/releases/download/v${FLUX_VERSION}/flux_${FLUX_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$BIN_DIR" flux
-    chmod +x "$BIN_DIR/flux"
+    FLUX_ARCHIVE="$DOWNLOAD_DIR/flux.tar.gz"
+    download "https://github.com/fluxcd/flux2/releases/download/v${FLUX_VERSION}/flux_${FLUX_VERSION}_linux_${ARCH}.tar.gz" "$FLUX_ARCHIVE"
+    tar -xzf "$FLUX_ARCHIVE" -C "$DOWNLOAD_DIR" flux
+    install_binary "$DOWNLOAD_DIR/flux" "$BIN_DIR/flux"
     rm -f "$BIN_DIR"/.version-flux-*
     touch "$BIN_DIR/.version-flux-$FLUX_VERSION"
 fi
 
-KUSTOMIZE_VERSION="v5.8.3"
+KUSTOMIZE_VERSION="$(tool_version kustomize)"
 if [ ! -x "$BIN_DIR/kustomize" ] || [ ! -f "$BIN_DIR/.version-kustomize-$KUSTOMIZE_VERSION" ]; then
     echo "📦 Installing kustomize ($KUSTOMIZE_VERSION)..."
-    curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$BIN_DIR" kustomize
-    chmod +x "$BIN_DIR/kustomize"
+    KUSTOMIZE_ARCHIVE="$DOWNLOAD_DIR/kustomize.tar.gz"
+    download "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}/kustomize_${KUSTOMIZE_VERSION}_linux_${ARCH}.tar.gz" "$KUSTOMIZE_ARCHIVE"
+    tar -xzf "$KUSTOMIZE_ARCHIVE" -C "$DOWNLOAD_DIR" kustomize
+    install_binary "$DOWNLOAD_DIR/kustomize" "$BIN_DIR/kustomize"
     rm -f "$BIN_DIR"/.version-kustomize-*
     touch "$BIN_DIR/.version-kustomize-$KUSTOMIZE_VERSION"
 fi
 
-HELM_VERSION="v4.3.1"
+HELM_VERSION="$(tool_version helm)"
 if [ ! -x "$BIN_DIR/helm" ] || [ ! -f "$BIN_DIR/.version-helm-$HELM_VERSION" ]; then
     echo "📦 Installing helm ($HELM_VERSION)..."
-    curl -fsSL "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" | tar -xz -C /tmp
-    cp /tmp/linux-amd64/helm "$BIN_DIR/helm"
-    chmod +x "$BIN_DIR/helm"
-    rm -rf /tmp/linux-amd64
+    HELM_ARCHIVE="$DOWNLOAD_DIR/helm.tar.gz"
+    download "https://get.helm.sh/helm-${HELM_VERSION}-linux-${ARCH}.tar.gz" "$HELM_ARCHIVE"
+    tar -xzf "$HELM_ARCHIVE" -C "$DOWNLOAD_DIR"
+    install_binary "$DOWNLOAD_DIR/linux-${ARCH}/helm" "$BIN_DIR/helm"
     rm -f "$BIN_DIR"/.version-helm-*
     touch "$BIN_DIR/.version-helm-$HELM_VERSION"
 fi
 
-JQ_VERSION="1.7.1"
+JQ_VERSION="$(tool_version jq)"
 if [ ! -x "$BIN_DIR/jq" ] || [ ! -f "$BIN_DIR/.version-jq-$JQ_VERSION" ]; then
     echo "📦 Installing jq ($JQ_VERSION)..."
-    curl -fsSL -o "$BIN_DIR/jq" "https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/jq-linux-amd64"
-    chmod +x "$BIN_DIR/jq"
+    download "https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/jq-linux-${ARCH}" "$DOWNLOAD_DIR/jq"
+    install_binary "$DOWNLOAD_DIR/jq" "$BIN_DIR/jq"
     rm -f "$BIN_DIR"/.version-jq-*
     touch "$BIN_DIR/.version-jq-$JQ_VERSION"
 fi
 
-YQ_VERSION="v4.45.1"
+YQ_VERSION="$(tool_version yq)"
 if [ ! -x "$BIN_DIR/yq" ] || [ ! -f "$BIN_DIR/.version-yq-$YQ_VERSION" ]; then
     echo "📦 Installing yq ($YQ_VERSION)..."
-    curl -fsSL -o "$BIN_DIR/yq" "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
-    chmod +x "$BIN_DIR/yq"
+    download "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_${ARCH}" "$DOWNLOAD_DIR/yq"
+    install_binary "$DOWNLOAD_DIR/yq" "$BIN_DIR/yq"
     rm -f "$BIN_DIR"/.version-yq-*
     touch "$BIN_DIR/.version-yq-$YQ_VERSION"
 fi
 
-KUBECONFORM_VERSION="v0.8.0"
+KUBECONFORM_VERSION="$(tool_version kubeconform)"
 if [ ! -x "$BIN_DIR/kubeconform" ] || [ ! -f "$BIN_DIR/.version-kubeconform-$KUBECONFORM_VERSION" ]; then
     echo "📦 Installing kubeconform ($KUBECONFORM_VERSION)..."
-    curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar -xz -C "$BIN_DIR" kubeconform
-    chmod +x "$BIN_DIR/kubeconform"
+    KUBECONFORM_ARCHIVE="$DOWNLOAD_DIR/kubeconform.tar.gz"
+    download "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-${ARCH}.tar.gz" "$KUBECONFORM_ARCHIVE"
+    tar -xzf "$KUBECONFORM_ARCHIVE" -C "$DOWNLOAD_DIR" kubeconform
+    install_binary "$DOWNLOAD_DIR/kubeconform" "$BIN_DIR/kubeconform"
     rm -f "$BIN_DIR"/.version-kubeconform-*
     touch "$BIN_DIR/.version-kubeconform-$KUBECONFORM_VERSION"
 fi
 
-STERN_VERSION="1.35.0"
+STERN_VERSION="$(tool_version stern)"
 if [ ! -x "$BIN_DIR/stern" ] || [ ! -f "$BIN_DIR/.version-stern-$STERN_VERSION" ]; then
     echo "📦 Installing stern ($STERN_VERSION)..."
-    curl -fsSL "https://github.com/stern/stern/releases/download/v${STERN_VERSION}/stern_${STERN_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$BIN_DIR" stern
-    chmod +x "$BIN_DIR/stern"
+    STERN_ARCHIVE="$DOWNLOAD_DIR/stern.tar.gz"
+    download "https://github.com/stern/stern/releases/download/v${STERN_VERSION}/stern_${STERN_VERSION}_linux_${ARCH}.tar.gz" "$STERN_ARCHIVE"
+    tar -xzf "$STERN_ARCHIVE" -C "$DOWNLOAD_DIR" stern
+    install_binary "$DOWNLOAD_DIR/stern" "$BIN_DIR/stern"
     rm -f "$BIN_DIR"/.version-stern-*
     touch "$BIN_DIR/.version-stern-$STERN_VERSION"
 fi
@@ -197,20 +262,7 @@ if [ -n "${TALOS_CONFIG:-}" ]; then
     chmod 600 "$HERMES_DATA/.talos/config"
 fi
 
-# 4. Profile Symlinking, Shared Memory Seeding & Scoped .env Synchronization
-if [ -d "$HERMES_DATA/profiles" ]; then
-    echo "🔗 Linking profile configurations and seeding baseline memories..."
-    find "$HERMES_DATA/profiles" -mindepth 1 -maxdepth 1 -type d | while read -r profile_dir; do
-        ln -sf "$HERMES_DATA/config.yaml" "$profile_dir/config.yaml"
-        mkdir -p "$profile_dir/memories"
-        for mem_file in MEMORY.md USER.md; do
-            if [ -s "$HERMES_DATA/memories/$mem_file" ] && [ ! -s "$profile_dir/memories/$mem_file" ]; then
-                cp "$HERMES_DATA/memories/$mem_file" "$profile_dir/memories/$mem_file"
-            fi
-        done
-    done
-fi
-
+# 4. Scoped .env Synchronization
 echo "🔐 Synchronizing scoped .env files for profile multiplexing and passthrough..."
 HERMES_DATA="$HERMES_DATA" /opt/hermes/.venv/bin/python - <<'PY'
 import os
@@ -304,6 +356,7 @@ for env_file in targets:
         handle.write("\n".join(lines) + "\n")
     os.replace(str(tmp), str(env_file))
     os.chmod(str(env_file), 0o600)
+    os.chown(str(env_file), 10000, 10000)
 PY
 
 # 5. Verify installation
@@ -349,7 +402,11 @@ cat > "$HERMES_DATA/.bashrc" <<EOF
 source "$HERMES_DATA/hermes.env"
 EOF
 
-# Ensure all newly installed binaries and configs are owned by Hermes (uid 10000)
-chown -R 10000:10000 "$HERMES_DATA"
+# Ensure only bootstrap-managed files are owned by Hermes (uid 10000).
+chown -R 10000:10000 "$DOTNET_ROOT" "$BIN_DIR"
+if [ -d "$HERMES_DATA/.talos" ]; then
+    chown -R 10000:10000 "$HERMES_DATA/.talos"
+fi
+chown 10000:10000 "$HERMES_DATA/.gitconfig" "$HERMES_DATA/hermes.env" "$HERMES_DATA/.bashrc"
 
 echo "✨ Setup Complete!"

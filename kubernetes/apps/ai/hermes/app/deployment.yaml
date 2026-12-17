@@ -6,7 +6,9 @@ metadata:
   name: hermes
   namespace: ai
   annotations:
-    reloader.stakater.com/auto: "true"
+    # Secret rotation requires a fresh process, but ConfigMap changes do not:
+    # Renovate may update bootstrap tool versions without interrupting Hermes.
+    secret.reloader.stakater.com/reload: hermes-agent-secret
 spec:
   replicas: 1
   strategy:
@@ -20,7 +22,7 @@ spec:
       annotations:
         # ConfigMap volumes update in place; this revision also reruns the init
         # setup so persistent helper scripts are refreshed with the mounted copy.
-        hermes.binaryn3xus.io/setup-revision: "2026-12-17-2"
+        hermes.binaryn3xus.io/setup-revision: "2026-12-17-3"
       labels:
         app.kubernetes.io/name: hermes-agent
         app.kubernetes.io/instance: hermes
@@ -54,14 +56,11 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /opt/data
-            - name: config-source
-              mountPath: /tmp/config-source
             - name: scripts
               mountPath: /tmp/scripts
-            - name: souls
-              mountPath: /tmp/souls
-            - name: skills
-              mountPath: /tmp/skills
+            - name: tool-versions
+              mountPath: /tmp/tool-versions
+              readOnly: true
       containers:
         - name: hermes
           image: nousresearch/hermes-agent:v1.0.6@sha256:31757ca295c4f050a47c2712bf9f2dcb5bc5d0ce3478c9709aa730d81388638b
@@ -156,22 +155,24 @@ spec:
               mountPath: /opt/data
             - name: tmp
               mountPath: /tmp
+            # Read-only managed overlay (hermes_cli.managed_scope) pinning only the
+            # webapp networking contract; all other config is app-managed on the PVC.
+            - name: managed-config
+              mountPath: /etc/hermes
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: hermes-data
-        - name: config-source
+        - name: managed-config
           configMap:
-            name: hermes-config
+            name: hermes-managed-config
         - name: scripts
           configMap:
             name: hermes-scripts
             defaultMode: 0755
-        - name: souls
+        - name: tool-versions
           configMap:
-            name: hermes-souls
-        - name: skills
-          configMap:
-            name: hermes-skills
+            name: hermes-tool-versions
         - name: tmp
           emptyDir: {}
