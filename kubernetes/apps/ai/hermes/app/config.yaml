@@ -157,6 +157,12 @@ skills:
 gateway:
   multiplex_profiles: true
 
+webapp:
+  enabled: true
+  host: "0.0.0.0"
+  port: 9119
+  public_url: "https://hermes.unscfleet.com"
+
 # Keep HASS_TOKEN/HASS_URL available to the homeassistant REST toolset across
 # all profiles without auto-spawning 5 unfiltered HomeAssistantAdapter WebSocket
 # event listeners under profile multiplexing.

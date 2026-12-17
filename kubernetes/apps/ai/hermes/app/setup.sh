@@ -214,6 +214,7 @@ fi
 echo "🔐 Synchronizing scoped .env files for profile multiplexing and passthrough..."
 HERMES_DATA="$HERMES_DATA" /opt/hermes/.venv/bin/python - <<'PY'
 import os
+import secrets
 from pathlib import Path
 
 
@@ -291,8 +292,11 @@ for env_file in targets:
     if env_file == root_env:
         if discord_token:
             existing["DISCORD_BOT_TOKEN"] = discord_token
+        if not existing.get("HERMES_DASHBOARD_BASIC_AUTH_SECRET"):
+            existing["HERMES_DASHBOARD_BASIC_AUTH_SECRET"] = secrets.token_hex(32)
     else:
         existing.pop("DISCORD_BOT_TOKEN", None)
+        existing.pop("HERMES_DASHBOARD_BASIC_AUTH_SECRET", None)
     lines = [f"{k}={quote_env_value(v)}" for k, v in existing.items()]
     tmp = env_file.with_suffix(".env.tmp")
     fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
