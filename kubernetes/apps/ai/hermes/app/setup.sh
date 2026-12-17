@@ -214,12 +214,44 @@ fi
 echo "🔐 Synchronizing scoped .env files for profile multiplexing and passthrough..."
 HERMES_DATA="$HERMES_DATA" /opt/hermes/.venv/bin/python - <<'PY'
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, "/opt/hermes")
-from agent.secret_scope import load_env_file
-from hermes_cli.config import _quote_env_value
+
+def quote_env_value(value: str) -> str:
+    if value == "":
+        return value
+    if not ("#" in value or '"' in value or "'" in value or any(c.isspace() for c in value)):
+        return value
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def load_env_file(path: Path) -> dict[str, str]:
+    result: dict[str, str] = {}
+    if not path.exists():
+        return result
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        key, sep, val = line.partition("=")
+        key = key.strip()
+        if not (sep and key):
+            continue
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+            inner = val[1:-1]
+            if val[0] == '"':
+                inner = inner.replace('\\"', '"').replace("\\\\", "\\")
+            result[key] = inner
+        else:
+            if " #" in val:
+                val = val.split(" #", 1)[0].rstrip()
+            result[key] = val
+    return result
+
 
 hermes_data = Path(os.environ.get("HERMES_DATA", "/opt/data"))
 root_env = hermes_data / ".env"
@@ -261,7 +293,7 @@ for env_file in targets:
             existing["DISCORD_BOT_TOKEN"] = discord_token
     else:
         existing.pop("DISCORD_BOT_TOKEN", None)
-    lines = [f"{k}={_quote_env_value(v)}" for k, v in existing.items()]
+    lines = [f"{k}={quote_env_value(v)}" for k, v in existing.items()]
     tmp = env_file.with_suffix(".env.tmp")
     fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
