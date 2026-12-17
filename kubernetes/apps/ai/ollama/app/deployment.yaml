@@ -59,15 +59,6 @@ spec:
               echo "Pulling nomic-embed-text for embeddings..."
               ollama pull nomic-embed-text
 
-              echo "Pulling qwen2.5-coder:7b..."
-              ollama pull qwen2.5-coder:7b
-
-              echo "Pulling qwen3:8b..."
-              ollama pull qwen3:8b
-
-              echo "Pulling gemma4:e2b..."
-              ollama pull gemma4:e2b
-
               echo "Pulling gemma4:e4b..."
               ollama pull gemma4:e4b
 

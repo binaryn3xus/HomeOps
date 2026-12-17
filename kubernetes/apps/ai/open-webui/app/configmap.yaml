@@ -32,8 +32,8 @@ data:
 
   # --- MODEL EXPERIENCE ---
   DEFAULT_MODELS: "llama3.2:latest"
-  DEFAULT_PINNED_MODELS: "llama3.2:latest,qwen2.5-coder:7b,gemma4:e4b"
-  MODEL_ORDER_LIST: '["llama3.2:latest", "qwen2.5-coder:7b", "gemma4:e4b", "gemma4:e2b"]'
+  DEFAULT_PINNED_MODELS: "llama3.2:latest,gemma4:e4b"
+  MODEL_ORDER_LIST: '["llama3.2:latest", "gemma4:e4b"]'
   TASK_MODEL: "llama3.2:latest"
 
   # --- CODE EXECUTION ---
