@@ -2,18 +2,37 @@ model:
   default: "gpt-5.6-sol"
   provider: "openai-codex"
 
+providers:
+  ollama:
+    base_url: "http://ollama.ai.svc.cluster.local:11434"
+
+# Automatic in-cluster GPU fallback chain if primary Codex OAuth hits rate limits,
+# transient errors, or internet outages.
+fallback_providers:
+  - provider: "ollama"
+    model: "gemma4:e4b"
+    base_url: "http://ollama.ai.svc.cluster.local:11434/v1"
+  - provider: "ollama"
+    model: "qwen2.5-coder:7b"
+    base_url: "http://ollama.ai.svc.cluster.local:11434/v1"
+
 agent:
   max_turns: 60
   verbose: false
   reasoning_effort: "medium"
-  toolsets:
-    - terminal
-    - file
-    - skills
-    - memory
-    - web
-    - todo
-    - homeassistant
+  # Prune unused desktop/media/browser tool schemas (~21 tools) to cut per-turn
+  # token overhead while keeping terminal, execute_code, file, web, vision,
+  # skills, memory, session_search, delegate_task, cronjob, homeassistant,
+  # discord, and kanban active.
+  disabled_toolsets:
+    - computer_use
+    - image_gen
+    - video_gen
+    - tts
+    - browser
+
+web:
+  search_backend: "searxng"
 
 approvals:
   # Permit routine, low-risk repository work but require confirmation for
@@ -23,11 +42,13 @@ approvals:
 auxiliary:
   vision:
     provider: "openai-codex"
-  web_extract:
+  compression:
     provider: "openai-codex"
-  session_search:
+  approval:
     provider: "openai-codex"
-  kanban_decomposition:
+  triage_specifier:
+    provider: "openai-codex"
+  kanban_decomposer:
     provider: "openai-codex"
 
 command_allowlist:
@@ -65,23 +86,9 @@ command_allowlist:
   - "tar *"
   - "rm -rf /tmp/*"
 
-consents:
-  outbound_access:
-    mode: "smart"
-    allowlist:
-      - "10.0.10.1"
-      - "*.unscfleet.com"
-      - "*.svc.cluster.local"
-      - "api.github.com"
-      - "github.com"
-      - "*.githubusercontent.com"
-      - "ghcr.io"
-      - "pypi.org"
-      - "files.pythonhosted.org"
-
 kanban:
   auto_decompose: true
-  auto_promote_profiles:
+  dispatch_profiles:
     - "cortana"
     - "skippy"
     - "coder"
@@ -93,13 +100,22 @@ terminal:
   cwd: "/opt/data"
   # Builds, dependency restores, and test suites regularly exceed one minute.
   timeout: 900
-  # GitHub repository tasks need these credentials inside the model-driven
-  # terminal process for non-interactive clone, push, and PR workflows.
-  # Keep the PAT repository-scoped and rotate it if a task handles untrusted
-  # content.
+  # Subprocess sandboxes (terminal, execute_code) scrub credentials and, under
+  # gateway.multiplex_profiles, resolve allowlisted vars strictly from each
+  # profile's .env. GH_TOKEN and GITHUB_TOKEN are rejected by Hermes's internal
+  # provider blocklist (GHSA-rhgp-j443-p4rf), so repository automation uses
+  # HOMEOPS_GITHUB_TOKEN via git-askpass and the /opt/data/bin/gh wrapper.
   env_passthrough:
-    - "GH_TOKEN"
-    - "GITHUB_TOKEN"
+    - "HOMEOPS_GITHUB_TOKEN"
+    - "GITHUB_USERNAME"
+    - "GIT_ASKPASS"
+    - "GIT_TERMINAL_PROMPT"
+    - "PPLS_HOSTNAME"
+    - "PPLS_TOKEN"
+    - "UNIFI_API_KEY"
+    - "TALOSCONFIG"
+    - "DOTNET_ROOT"
+    - "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT"
 
 security:
   redact_secrets: true
@@ -131,3 +147,19 @@ discord:
 
 skills:
   creation_nudge_interval: 15
+  # Direct runtime skill creation to the shared PVC skills directory and expose
+  # both GitOps-managed skills and shared skills to every profile.
+  create_dir: "/opt/data/skills"
+  external_dirs:
+    - "/opt/data/git-skills"
+    - "/opt/data/skills"
+
+gateway:
+  multiplex_profiles: true
+
+# Keep HASS_TOKEN/HASS_URL available to the homeassistant REST toolset across
+# all profiles without auto-spawning 5 unfiltered HomeAssistantAdapter WebSocket
+# event listeners under profile multiplexing.
+platforms:
+  homeassistant:
+    enabled: false

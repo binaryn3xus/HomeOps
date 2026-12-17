@@ -21,6 +21,11 @@ configMapGenerator:
       - souls/cortana.md
       - souls/skippy.md
       - souls/superintendent.md
+  - name: hermes-skills
+    files:
+      - homelab-operations-SKILL.md=skills/devops/homelab-operations/SKILL.md
+      - homelab-operations-game-server-status-probes.md=skills/devops/homelab-operations/references/game-server-status-probes.md
+      - homelab-operations-sitrep-and-network-diagnostics.md=skills/devops/homelab-operations/references/sitrep-and-network-diagnostics.md
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

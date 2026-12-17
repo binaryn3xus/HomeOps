@@ -20,7 +20,7 @@ spec:
       annotations:
         # ConfigMap volumes update in place; this revision also reruns the init
         # setup so persistent helper scripts are refreshed with the mounted copy.
-        hermes.binaryn3xus.io/setup-revision: "2026-11-08-1"
+        hermes.binaryn3xus.io/setup-revision: "2026-12-16-2"
       labels:
         app.kubernetes.io/name: hermes-agent
         app.kubernetes.io/instance: hermes
@@ -47,6 +47,10 @@ spec:
           env:
             - name: DOTNET_SYSTEM_GLOBALIZATION_INVARIANT
               value: "1"
+            - name: GITHUB_USERNAME
+              value: binaryn3xus
+            - name: SEARXNG_URL
+              value: "http://searxng-app.ai.svc.cluster.local:8080"
           volumeMounts:
             - name: data
               mountPath: /opt/data
@@ -56,6 +60,8 @@ spec:
               mountPath: /tmp/scripts
             - name: souls
               mountPath: /tmp/souls
+            - name: skills
+              mountPath: /tmp/skills
       containers:
         - name: hermes
           image: nousresearch/hermes-agent:v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
@@ -101,6 +107,8 @@ spec:
               value: "/opt/data/bin:/opt/data/dotnet:/opt/data/.dotnet/tools:/opt/hermes/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
             - name: TZ
               value: America/New_York
+            - name: SEARXNG_URL
+              value: "http://searxng-app.ai.svc.cluster.local:8080"
             - name: GATEWAY_ALLOW_ALL_USERS
               value: "false"
             - name: GATEWAY_ALLOWED_USERS
@@ -110,9 +118,15 @@ spec:
             - name: DISCORD_HOME_CHANNEL
               value: "1506866536508555414"
             # Hermes and common developer tools look for different conventional
-            # token names. Keep GH_TOKEN for existing integrations and provide
-            # GITHUB_TOKEN for repository automation.
+            # token names. Keep GH_TOKEN/GITHUB_TOKEN on the container and expose
+            # HOMEOPS_GITHUB_TOKEN for sandboxed terminal/execute_code passthrough
+            # (since Hermes scrubs GH_TOKEN and GITHUB_TOKEN via GHSA-rhgp-j443-p4rf).
             - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: GH_TOKEN
+            - name: HOMEOPS_GITHUB_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: hermes-agent-secret
@@ -173,5 +187,8 @@ spec:
         - name: souls
           configMap:
             name: hermes-souls
+        - name: skills
+          configMap:
+            name: hermes-skills
         - name: tmp
           emptyDir: {}
