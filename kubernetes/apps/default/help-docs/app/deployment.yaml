@@ -11,10 +11,12 @@ spec:
   replicas: 1
   template:
     spec:
+      imagePullSecrets:
+        - name: help-docs-ghcr-secret
       containers:
         - name: help-docs
           image: ghcr.io/binaryn3xus/help-docs:1.0.23
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080

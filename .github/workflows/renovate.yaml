@@ -65,6 +65,7 @@ jobs:
           RENOVATE_AUTODISCOVER: true
           RENOVATE_AUTODISCOVER_FILTER: ${{ github.repository }}
           RENOVATE_DRY_RUN: ${{ inputs.dryRun }}
+          RENOVATE_HOST_RULES: '[{"matchHost":"ghcr.io","hostType":"docker","username":"${{ github.actor }}","password":"${{ secrets.GITHUB_TOKEN }}"}]'
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM: github
           RENOVATE_PLATFORM_COMMIT: true
