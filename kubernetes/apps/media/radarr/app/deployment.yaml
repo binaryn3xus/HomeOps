@@ -34,6 +34,8 @@ spec:
               value: "False"
             - name: RADARR__LOG__LEVEL
               value: info
+            - name: RADARR__SERVER__ALLOWEDHOSTS
+              value: "radarr.unscfleet.com,radarr,radarr.media,radarr.media.svc,radarr.media.svc.cluster.local,localhost"
             - name: RADARR__SERVER__PORT
               value: "80"
             - name: RADARR__UPDATE__BRANCH
@@ -50,12 +52,18 @@ spec:
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             failureThreshold: 30
             periodSeconds: 10
           livenessProbe: &probe
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             initialDelaySeconds: 0
             periodSeconds: 10
             timeoutSeconds: 1

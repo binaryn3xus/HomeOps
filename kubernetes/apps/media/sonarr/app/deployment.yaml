@@ -24,6 +24,8 @@ spec:
           env:
             - name: TZ
               value: "America/New_York"
+            - name: SONARR__SERVER__ALLOWEDHOSTS
+              value: "sonarr.unscfleet.com,sonarr,sonarr.media,sonarr.media.svc,sonarr.media.svc.cluster.local,localhost"
             - name: SONARR__INSTANCE_NAME
               value: Sonarr
             - name: SONARR__PORT
@@ -42,12 +44,18 @@ spec:
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             failureThreshold: 30
             periodSeconds: 10
           livenessProbe: &probe
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             initialDelaySeconds: 0
             periodSeconds: 10
             timeoutSeconds: 1

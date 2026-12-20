@@ -24,6 +24,8 @@ spec:
           env:
             - name: TZ
               value: "America/New_York"
+            - name: PROWLARR__SERVER__ALLOWEDHOSTS
+              value: "prowlarr.unscfleet.com,prowlarr,prowlarr.media,prowlarr.media.svc,prowlarr.media.svc.cluster.local,localhost"
             - name: PROWLARR__INSTANCE_NAME
               value: Prowlarr
             - name: PROWLARR__PORT
@@ -40,12 +42,18 @@ spec:
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             failureThreshold: 30
             periodSeconds: 10
           livenessProbe: &probe
             httpGet:
               path: /ping
               port: 80
+              httpHeaders:
+                - name: Host
+                  value: localhost
             initialDelaySeconds: 0
             periodSeconds: 10
             timeoutSeconds: 1
