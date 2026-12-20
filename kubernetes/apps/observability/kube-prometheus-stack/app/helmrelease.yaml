@@ -63,8 +63,9 @@ spec:
                   storage: 1Gi
     prometheus-node-exporter:
       fullnameOverride: node-exporter
-      extraArgs:
+      defaultArgs:
         - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/containerd/.+|var/lib/docker/.+|var/lib/kubelet/.+|etc/nfsmount.conf|var/mnt/.*)($|/)
+        - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
       prometheus:
         monitor:
           enabled: true
