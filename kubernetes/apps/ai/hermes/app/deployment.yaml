@@ -22,21 +22,74 @@ spec:
       annotations:
         # ConfigMap volumes update in place; this revision also reruns the init
         # setup so persistent helper scripts are refreshed with the mounted copy.
-        hermes.binaryn3xus.io/setup-revision: "2026-12-17-3"
+        hermes.binaryn3xus.io/setup-revision: "2026-12-20-1"
       labels:
         app.kubernetes.io/name: hermes-agent
         app.kubernetes.io/instance: hermes
     spec:
       serviceAccountName: hermes
-      # Hermes uses the in-cluster service account token for cluster administration
-      # tasks executed by Cortana and Skippy.
-      automountServiceAccountToken: true
+      # Only Hermes receives cluster-admin credentials, via an explicit mount.
+      # Neither the Obsidian containers nor setup need Kubernetes API access.
+      automountServiceAccountToken: false
       securityContext:
         runAsUser: 10000
         runAsGroup: 10000
         fsGroup: 10000
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
+        # Separate vault and credential directories before subPath mounts resolve.
+        - name: obsidian-directories
+          image: ghcr.io/belphemur/obsidian-headless-sync-docker:0.0.14@sha256:fe239b322426a060de9c2ded70aae23ff175e0b5d57d9a36dec11534b69bb719
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p /state/vault /state/home
+              chmod 700 /state/home
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: obsidian
+              mountPath: /state
+        # Native Kubernetes sidecar: starts alongside Hermes and stops after it
+        # so final edits still have a chance to sync on pod shutdown.
+        - name: obsidian-sync
+          image: ghcr.io/belphemur/obsidian-headless-sync-docker:0.0.14@sha256:fe239b322426a060de9c2ded70aae23ff175e0b5d57d9a36dec11534b69bb719
+          restartPolicy: Always
+          command: ["/bin/sh", "/scripts/obsidian-sync.sh"]
+          env:
+            - name: HOME
+              value: /config
+            - name: XDG_CONFIG_HOME
+              value: /config/.config
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: obsidian
+              mountPath: /vault
+              subPath: vault
+            - name: obsidian
+              mountPath: /config
+              subPath: home
+            - name: obsidian-scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: obsidian-tmp
+              mountPath: /tmp
         - name: setup
           image: nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
           command: ["bash", "/tmp/scripts/setup.sh"]
@@ -53,6 +106,8 @@ spec:
               value: binaryn3xus
             - name: SEARXNG_URL
               value: "http://searxng-app.ai.svc.cluster.local:8080"
+            - name: OBSIDIAN_VAULT_PATH
+              value: /notes/obsidian
           volumeMounts:
             - name: data
               mountPath: /opt/data
@@ -91,6 +146,8 @@ spec:
               value: America/New_York
             - name: SEARXNG_URL
               value: "http://searxng-app.ai.svc.cluster.local:8080"
+            - name: OBSIDIAN_VAULT_PATH
+              value: /notes/obsidian
             - name: GATEWAY_ALLOW_ALL_USERS
               value: "false"
             - name: GATEWAY_ALLOWED_USERS
@@ -160,7 +217,40 @@ spec:
             - name: managed-config
               mountPath: /etc/hermes
               readOnly: true
+            - name: obsidian
+              mountPath: /notes/obsidian
+              subPath: vault
+            - name: hermes-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
       volumes:
+        # Preserve conventional in-cluster authentication only for Hermes.
+        - name: hermes-api-access
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3600
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        apiVersion: v1
+                        fieldPath: metadata.namespace
+        - name: obsidian
+          persistentVolumeClaim:
+            claimName: hermes-obsidian
+        - name: obsidian-scripts
+          configMap:
+            name: hermes-obsidian-scripts
+        - name: obsidian-tmp
+          emptyDir: {}
         - name: data
           persistentVolumeClaim:
             claimName: hermes-data
