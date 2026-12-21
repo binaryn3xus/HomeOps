@@ -321,6 +321,7 @@ shared_managed = {
     "PPLS_TOKEN": os.environ.get("PPLS_TOKEN", ""),
     "UNIFI_API_KEY": os.environ.get("UNIFI_API_KEY", ""),
     "SEARXNG_URL": os.environ.get("SEARXNG_URL", ""),
+    "OBSIDIAN_VAULT_PATH": os.environ.get("OBSIDIAN_VAULT_PATH", ""),
     "HOMEOPS_GITHUB_TOKEN": os.environ.get("GH_TOKEN", ""),
     "GITHUB_USERNAME": os.environ.get("GITHUB_USERNAME", "binaryn3xus"),
     "GIT_ASKPASS": f"{hermes_data}/bin/git-askpass",
@@ -394,6 +395,7 @@ export PATH="$BIN_DIR:$DOTNET_ROOT:\$PATH"
 export GIT_ASKPASS="$HERMES_DATA/bin/git-askpass"
 export GIT_TERMINAL_PROMPT=0
 export TALOSCONFIG="$HERMES_DATA/.talos/config"
+export OBSIDIAN_VAULT_PATH="${OBSIDIAN_VAULT_PATH:-/notes/obsidian}"
 EOF
 
 # Also update .bashrc for interactive shells (since HOME=/opt/data)
