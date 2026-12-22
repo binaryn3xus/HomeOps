@@ -15,7 +15,7 @@ spec:
         runAsGroup: 1000
       containers:
         - name: app
-          image: ghcr.io/unpoller/unpoller:v5.12.0@sha256:ff716175e63256e8af7782919e6f7ca0dbf2872080f91825c09149ec12e5bce2
+          image: ghcr.io/unpoller/unpoller:v5.13.5@sha256:d2c4a434869de0b41d0073c94446de2ee3af18de11d3129add388e719db19878
           env:
             - name: TZ
               value: "America/New_York"
