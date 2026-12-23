@@ -6,7 +6,7 @@
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
 kubectl = "v1.38.0"
 # renovate: datasource=github-releases depName=siderolabs/talos
-talosctl = "v1.14.8"
+talosctl = "v1.14.9"
 # renovate: datasource=github-releases depName=cli/cli
 gh = "2.108.0"
 # renovate: datasource=github-releases depName=sheeki03/tirith
