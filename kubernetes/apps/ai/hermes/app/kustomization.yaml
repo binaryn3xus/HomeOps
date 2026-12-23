@@ -20,6 +20,7 @@ configMapGenerator:
     files:
       - setup.sh
       - git-askpass.sh
+      - unifi-get.py
   # This is deliberately separate from hermes-scripts. Renovate updates it, but
   # Hermes only consumes the new versions during a deliberate future rollout.
   - name: hermes-tool-versions

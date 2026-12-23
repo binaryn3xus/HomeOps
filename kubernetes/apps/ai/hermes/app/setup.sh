@@ -74,6 +74,7 @@ mkdir -p "$HERMES_DATA/bin"
 # at invocation time, so credentials are not written to git config, remotes,
 # or the persistent volume.
 install -m 0700 /tmp/scripts/git-askpass.sh "$HERMES_DATA/bin/git-askpass"
+install -m 0755 /tmp/scripts/unifi-get.py "$HERMES_DATA/bin/unifi-get"
 # The init container runs as root while Hermes runs with HOME=/opt/data. Write
 # directly to the persistent home so both environments share this behavior.
 git config --file "$HERMES_DATA/.gitconfig" credential.helper ""
@@ -319,6 +320,7 @@ shared_managed = {
     "HASS_TOKEN": os.environ.get("HASS_TOKEN", ""),
     "PPLS_HOSTNAME": os.environ.get("PPLS_HOSTNAME", ""),
     "PPLS_TOKEN": os.environ.get("PPLS_TOKEN", ""),
+    "UNIFI_URL": os.environ.get("UNIFI_URL", ""),
     "UNIFI_API_KEY": os.environ.get("UNIFI_API_KEY", ""),
     "SEARXNG_URL": os.environ.get("SEARXNG_URL", ""),
     "OBSIDIAN_VAULT_PATH": os.environ.get("OBSIDIAN_VAULT_PATH", ""),
@@ -395,6 +397,7 @@ export PATH="$BIN_DIR:$DOTNET_ROOT:\$PATH"
 export GIT_ASKPASS="$HERMES_DATA/bin/git-askpass"
 export GIT_TERMINAL_PROMPT=0
 export TALOSCONFIG="$HERMES_DATA/.talos/config"
+export UNIFI_URL="${UNIFI_URL:-}"
 export OBSIDIAN_VAULT_PATH="${OBSIDIAN_VAULT_PATH:-/notes/obsidian}"
 EOF
 
