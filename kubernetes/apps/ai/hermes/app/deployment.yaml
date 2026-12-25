@@ -91,7 +91,7 @@ spec:
             - name: obsidian-tmp
               mountPath: /tmp
         - name: setup
-          image: nousresearch/hermes-agent:v1.1.0@sha256:33935c28e77a282086c6e976adb9887221b846fa7f8ef775a93b8b5d47f0c84e
+          image: nousresearch/hermes-agent:v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
           command: ["bash", "/tmp/scripts/setup.sh"]
           securityContext:
             runAsUser: 0
@@ -120,7 +120,7 @@ spec:
               readOnly: true
       containers:
         - name: hermes
-          image: nousresearch/hermes-agent:v1.1.0@sha256:33935c28e77a282086c6e976adb9887221b846fa7f8ef775a93b8b5d47f0c84e
+          image: nousresearch/hermes-agent:v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
           # BYPASS S6: Run processes directly
           command: ["/bin/bash", "-c"]
           args:
