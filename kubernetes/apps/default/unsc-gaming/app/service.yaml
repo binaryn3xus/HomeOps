@@ -11,6 +11,7 @@ metadata:
     tailscale.com/tags: "tag:gameserver"
 spec:
   type: ClusterIP
+  sessionAffinity: ClientIP
   ports:
     # Satisfactory
     - name: satisfactory-udp
@@ -73,3 +74,10 @@ spec:
       port: 25565
       targetPort: 25565
       protocol: TCP
+  selector:
+    app.kubernetes.io/component: proxy
+    app.kubernetes.io/managed-by: envoy-gateway
+    app.kubernetes.io/name: envoy
+    gateway.envoyproxy.io/owning-gateway-name: unsc-gaming-proxy
+    gateway.envoyproxy.io/owning-gateway-namespace: default
+    gateway.networking.k8s.io/gateway-name: unsc-gaming-proxy
