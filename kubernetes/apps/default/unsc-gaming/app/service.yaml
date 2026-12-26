@@ -9,69 +9,68 @@ metadata:
     tailscale.com/expose: "true"
     tailscale.com/hostname: "unsc-gaming"
     tailscale.com/tags: "tag:gameserver"
-  labels:
-    app.kubernetes.io/component: proxy
-    app.kubernetes.io/managed-by: envoy-gateway
-    app.kubernetes.io/name: unsc-gaming
-    gateway.envoyproxy.io/owning-gateway-name: unsc-gaming
-    gateway.envoyproxy.io/owning-gateway-namespace: default
-    gateway.networking.k8s.io/gateway-name: unsc-gaming
 spec:
   type: ClusterIP
+  sessionAffinity: ClientIP
   ports:
-    - name: udp-7777
+    # Satisfactory
+    - name: satisfactory-udp
       port: 7777
       targetPort: 7777
       protocol: UDP
-    - name: tcp-7777
+    - name: satisfactory-tcp
       port: 7777
       targetPort: 7777
       protocol: TCP
-    - name: tcp-8888
+    - name: satisfactory-api
       port: 8888
       targetPort: 8888
       protocol: TCP
-    - name: udp-7778
+    # Satisfactory Modded
+    - name: satisfactory-modded-udp
       port: 7778
       targetPort: 7778
       protocol: UDP
-    - name: tcp-7778
+    - name: satisfactory-modded-tcp
       port: 7778
       targetPort: 7778
       protocol: TCP
-    - name: tcp-8889
+    - name: satisfactory-modded-api
       port: 8889
       targetPort: 8889
       protocol: TCP
-    - name: udp-7779
+    # Satisfactory Test (UNSC-Proving-Grounds)
+    - name: satisfactory-test-udp
       port: 7779
       targetPort: 7779
       protocol: UDP
-    - name: tcp-7779
+    - name: satisfactory-test-tcp
       port: 7779
       targetPort: 7779
       protocol: TCP
-    - name: tcp-8890
+    - name: satisfactory-test-api
       port: 8890
       targetPort: 8890
       protocol: TCP
-    - name: udp-8211
+    # Palworld
+    - name: palworld-udp
       port: 8211
       targetPort: 8211
       protocol: UDP
-    - name: udp-27015
+    - name: palworld-query
       port: 27015
       targetPort: 27015
       protocol: UDP
-    - name: tcp-8212
+    - name: palworld-api
       port: 8212
       targetPort: 8212
       protocol: TCP
-    - name: tcp-25575
+    - name: palworld-rcon
       port: 25575
       targetPort: 25575
       protocol: TCP
-    - name: tcp-25565
+    # Minecraft
+    - name: minecraft-tcp
       port: 25565
       targetPort: 25565
       protocol: TCP
@@ -79,6 +78,6 @@ spec:
     app.kubernetes.io/component: proxy
     app.kubernetes.io/managed-by: envoy-gateway
     app.kubernetes.io/name: envoy
-    gateway.envoyproxy.io/owning-gateway-name: unsc-gaming
+    gateway.envoyproxy.io/owning-gateway-name: unsc-gaming-proxy
     gateway.envoyproxy.io/owning-gateway-namespace: default
-    gateway.networking.k8s.io/gateway-name: unsc-gaming
+    gateway.networking.k8s.io/gateway-name: unsc-gaming-proxy

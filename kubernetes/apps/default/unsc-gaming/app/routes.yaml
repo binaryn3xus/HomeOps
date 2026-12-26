@@ -7,7 +7,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-udp
   rules:
     - backendRefs:
@@ -22,7 +22,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-tcp
   rules:
     - backendRefs:
@@ -36,7 +36,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-api
   rules:
     - backendRefs:
@@ -50,7 +50,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-modded-udp
   rules:
     - backendRefs:
@@ -64,7 +64,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-modded-tcp
   rules:
     - backendRefs:
@@ -78,7 +78,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-modded-api
   rules:
     - backendRefs:
@@ -92,7 +92,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-test-udp
   rules:
     - backendRefs:
@@ -106,7 +106,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-test-tcp
   rules:
     - backendRefs:
@@ -120,7 +120,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: satisfactory-test-api
   rules:
     - backendRefs:
@@ -134,7 +134,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: palworld-udp
   rules:
     - backendRefs:
@@ -148,7 +148,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: palworld-query
   rules:
     - backendRefs:
@@ -162,7 +162,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: palworld-api
   rules:
     - backendRefs:
@@ -176,7 +176,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: palworld-rcon
   rules:
     - backendRefs:
@@ -190,7 +190,7 @@ metadata:
   namespace: default
 spec:
   parentRefs:
-    - name: unsc-gaming
+    - name: unsc-gaming-proxy
       sectionName: minecraft-tcp
   rules:
     - backendRefs:

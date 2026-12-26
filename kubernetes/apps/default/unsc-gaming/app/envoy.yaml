@@ -3,7 +3,7 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
-  name: unsc-gaming
+  name: unsc-gaming-proxy
   namespace: default
 spec:
   logging:
@@ -24,22 +24,18 @@ spec:
         pod:
           affinity:
             podAntiAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                - labelSelector:
-                    matchLabels:
-                      gateway.networking.k8s.io/gateway-name: unsc-gaming
-                  topologyKey: kubernetes.io/hostname
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    labelSelector:
+                      matchLabels:
+                        gateway.networking.k8s.io/gateway-name: unsc-gaming-proxy
+                    topologyKey: kubernetes.io/hostname
       envoyPDB:
         minAvailable: 1
       envoyService:
-        name: unsc-gaming
+        name: unsc-gaming-proxy
         type: ClusterIP
-        annotations:
-          tailscale.com/expose: "true"
-          tailscale.com/hostname: unsc-gaming
-          tailscale.com/tags: tag:gameserver
-        labels:
-          app.kubernetes.io/name: unsc-gaming
   shutdown:
     drainTimeout: 180s
 ---
@@ -53,14 +49,14 @@ spec:
   parametersRef:
     group: gateway.envoyproxy.io
     kind: EnvoyProxy
-    name: unsc-gaming
+    name: unsc-gaming-proxy
     namespace: default
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: unsc-gaming
+  name: unsc-gaming-proxy
   namespace: default
 spec:
   gatewayClassName: envoy-gaming
