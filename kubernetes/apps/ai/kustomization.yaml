@@ -6,6 +6,5 @@ namespace: ai
 resources:
   - ./namespace.yaml
   - ./ollama/ks.yaml
-  - ./open-webui/ks.yaml
   - ./searxng/ks.yaml
   - ./hermes/ks.yaml
