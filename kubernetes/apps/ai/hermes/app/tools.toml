@@ -10,7 +10,7 @@ talosctl = "v1.15.0"
 # renovate: datasource=github-releases depName=cli/cli
 gh = "2.108.0"
 # renovate: datasource=github-releases depName=sheeki03/tirith
-tirith = "v0.5.1"
+tirith = "v0.5.3"
 # renovate: datasource=github-releases depName=fluxcd/flux2
 flux = "2.10.2"
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize
