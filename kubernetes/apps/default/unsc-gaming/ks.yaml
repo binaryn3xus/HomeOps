@@ -9,6 +9,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: envoy-gateway
+      namespace: network
   interval: 30m
   path: ./kubernetes/apps/default/unsc-gaming/app
   prune: true

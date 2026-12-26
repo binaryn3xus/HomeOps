@@ -1,0 +1,198 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/udproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: satisfactory-udp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-udp
+  rules:
+    - backendRefs:
+        - name: satisfactory-vanilla
+          port: 7777
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/tcproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-tcp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-tcp
+  rules:
+    - backendRefs:
+        - name: satisfactory-vanilla
+          port: 7777
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-api
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-api
+  rules:
+    - backendRefs:
+        - name: satisfactory-vanilla
+          port: 8888
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: satisfactory-modded-udp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-modded-udp
+  rules:
+    - backendRefs:
+        - name: satisfactory-modded
+          port: 7778
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-modded-tcp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-modded-tcp
+  rules:
+    - backendRefs:
+        - name: satisfactory-modded
+          port: 7778
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-modded-api
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-modded-api
+  rules:
+    - backendRefs:
+        - name: satisfactory-modded
+          port: 8889
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: satisfactory-test-udp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-test-udp
+  rules:
+    - backendRefs:
+        - name: satisfactory-test
+          port: 7779
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-test-tcp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-test-tcp
+  rules:
+    - backendRefs:
+        - name: satisfactory-test
+          port: 7779
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: satisfactory-test-api
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: satisfactory-test-api
+  rules:
+    - backendRefs:
+        - name: satisfactory-test
+          port: 8890
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: palworld-udp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: palworld-udp
+  rules:
+    - backendRefs:
+        - name: palworld
+          port: 8211
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata:
+  name: palworld-query
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: palworld-query
+  rules:
+    - backendRefs:
+        - name: palworld
+          port: 27015
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: palworld-api
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: palworld-api
+  rules:
+    - backendRefs:
+        - name: palworld
+          port: 8212
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: palworld-rcon
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: palworld-rcon
+  rules:
+    - backendRefs:
+        - name: palworld
+          port: 25575
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: minecraft-tcp
+  namespace: default
+spec:
+  parentRefs:
+    - name: unsc-gaming
+      sectionName: minecraft-tcp
+  rules:
+    - backendRefs:
+        - name: minecraft-java
+          port: 25565

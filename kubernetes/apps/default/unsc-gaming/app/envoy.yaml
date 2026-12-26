@@ -1,0 +1,125 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/envoyproxy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: unsc-gaming
+  namespace: default
+spec:
+  logging:
+    level:
+      default: info
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 2
+        container:
+          image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
+          resources:
+            requests:
+              cpu: 100m
+            limits:
+              memory: 1Gi
+        pod:
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      gateway.networking.k8s.io/gateway-name: unsc-gaming
+                  topologyKey: kubernetes.io/hostname
+      envoyPDB:
+        minAvailable: 1
+      envoyService:
+        name: unsc-gaming
+        type: ClusterIP
+        annotations:
+          tailscale.com/expose: "true"
+          tailscale.com/hostname: unsc-gaming
+          tailscale.com/tags: tag:gameserver
+        labels:
+          app.kubernetes.io/name: unsc-gaming
+  shutdown:
+    drainTimeout: 180s
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gatewayclass_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy-gaming
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: unsc-gaming
+    namespace: default
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: unsc-gaming
+  namespace: default
+spec:
+  gatewayClassName: envoy-gaming
+  listeners:
+    - name: satisfactory-udp
+      protocol: UDP
+      port: 7777
+      allowedRoutes: &same-namespace
+        namespaces:
+          from: Same
+    - name: satisfactory-tcp
+      protocol: TCP
+      port: 7777
+      allowedRoutes: *same-namespace
+    - name: satisfactory-api
+      protocol: TCP
+      port: 8888
+      allowedRoutes: *same-namespace
+    - name: satisfactory-modded-udp
+      protocol: UDP
+      port: 7778
+      allowedRoutes: *same-namespace
+    - name: satisfactory-modded-tcp
+      protocol: TCP
+      port: 7778
+      allowedRoutes: *same-namespace
+    - name: satisfactory-modded-api
+      protocol: TCP
+      port: 8889
+      allowedRoutes: *same-namespace
+    - name: satisfactory-test-udp
+      protocol: UDP
+      port: 7779
+      allowedRoutes: *same-namespace
+    - name: satisfactory-test-tcp
+      protocol: TCP
+      port: 7779
+      allowedRoutes: *same-namespace
+    - name: satisfactory-test-api
+      protocol: TCP
+      port: 8890
+      allowedRoutes: *same-namespace
+    - name: palworld-udp
+      protocol: UDP
+      port: 8211
+      allowedRoutes: *same-namespace
+    - name: palworld-query
+      protocol: UDP
+      port: 27015
+      allowedRoutes: *same-namespace
+    - name: palworld-api
+      protocol: TCP
+      port: 8212
+      allowedRoutes: *same-namespace
+    - name: palworld-rcon
+      protocol: TCP
+      port: 25575
+      allowedRoutes: *same-namespace
+    - name: minecraft-tcp
+      protocol: TCP
+      port: 25565
+      allowedRoutes: *same-namespace
