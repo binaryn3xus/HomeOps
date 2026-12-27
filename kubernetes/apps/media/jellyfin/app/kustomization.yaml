@@ -10,5 +10,9 @@ configMapGenerator:
   - name: jellyfin-config
     files:
       - encoding.xml=./resources/encoding.xml
+      - ffmpeg=./resources/ffmpeg-wrapper.sh
+      - ffprobe=./resources/ffprobe-wrapper.sh
 generatorOptions:
   disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

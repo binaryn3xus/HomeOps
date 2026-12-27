@@ -80,6 +80,8 @@ spec:
               value: "America/New_York"
             - name: JELLYFIN_PublishedServerUrl
               value: https://jellyfin.unscfleet.com
+            - name: JELLYFIN_FFMPEG
+              value: /usr/local/lib/jellyfin-ffmpeg-wrapper/ffmpeg
           ports:
             - name: http
               containerPort: 8096
@@ -129,6 +131,9 @@ spec:
               mountPath: /transcode
             - name: tmp
               mountPath: /tmp
+            - name: ffmpeg-wrapper
+              mountPath: /usr/local/lib/jellyfin-ffmpeg-wrapper
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -139,10 +144,20 @@ spec:
         - name: encoding-xml
           configMap:
             name: jellyfin-config
+        - name: ffmpeg-wrapper
+          configMap:
+            name: jellyfin-config
+            defaultMode: 0755
+            items:
+              - key: ffmpeg
+                path: ffmpeg
+              - key: ffprobe
+                path: ffprobe
         - name: cache
           emptyDir: {}
         - name: transcode
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 60Gi
         - name: tmp
           emptyDir:
             medium: Memory
