@@ -19,8 +19,9 @@
   <EnableIntelLowPowerH264HwEncoder>true</EnableIntelLowPowerH264HwEncoder>
   <EnableIntelLowPowerHevcHwEncoder>true</EnableIntelLowPowerHevcHwEncoder>
 
-  <!-- Hardware Decoding Codecs (mpeg2video intentionally omitted: CPU decode handles corrupt OTA Live TV frames better) -->
+  <!-- Hardware Decoding Codecs (Alder Lake supports all of these; mpeg2video required to avoid QSV sysmem segfault) -->
   <HardwareDecodingCodecs>
+    <string>mpeg2video</string>
     <string>mpeg4</string>
     <string>vp8</string>
     <string>vp9</string>
