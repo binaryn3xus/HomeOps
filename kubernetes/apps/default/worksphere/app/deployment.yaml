@@ -31,11 +31,6 @@ spec:
               value: "5"
             - name: Integrations__DefaultEmployee
               value: "Joshua"
-            - name: Integrations__ApiKey
-              valueFrom:
-                secretKeyRef:
-                  name: worksphere-secret
-                  key: WORKSPHERE_API_KEY
           envFrom:
             - secretRef:
                 name: worksphere-secret
