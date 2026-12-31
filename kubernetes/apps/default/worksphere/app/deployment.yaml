@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/binaryn3xus/worksphere:1.1.0
+          image: ghcr.io/binaryn3xus/worksphere:1.2.0@sha256:884afbc48445f5a0fb5a44009707cc29b2cb9e41415bd60288d4f8a51ba79b47
           env:
             - name: TZ
               value: America/New_York
@@ -27,6 +27,15 @@ spec:
               value: "0 2 * * *"
             - name: Export__ScheduledBackup__MaxBackupHistory
               value: "60"
+            - name: Integrations__DefaultRoundToMinutes
+              value: "5"
+            - name: Integrations__DefaultEmployee
+              value: "Joshua"
+            - name: Integrations__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: worksphere-secret
+                  key: WORKSPHERE_API_KEY
           envFrom:
             - secretRef:
                 name: worksphere-secret
