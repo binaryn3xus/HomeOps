@@ -80,6 +80,7 @@ spec:
               value: "America/New_York"
             - name: JELLYFIN_PublishedServerUrl
               value: https://jellyfin.unscfleet.com
+            # Live TV wrapper: adds +discardcorrupt and rolling HLS cleanup (VOD passes through untouched)
             - name: JELLYFIN_FFMPEG
               value: /usr/local/lib/jellyfin-ffmpeg-wrapper/ffmpeg
           ports:
@@ -117,6 +118,7 @@ spec:
               cpu: 250m
               memory: 2Gi
               gpu.intel.com/i915: "1"
+            # Includes headroom for Jellyfin (~2-3Gi) + RAM-backed /transcode (16Gi) + /tmp (1Gi)
             limits:
               memory: 20Gi
               gpu.intel.com/i915: "1"
@@ -144,6 +146,7 @@ spec:
         - name: encoding-xml
           configMap:
             name: jellyfin-config
+        # Jellyfin validates that ffprobe exists alongside JELLYFIN_FFMPEG
         - name: ffmpeg-wrapper
           configMap:
             name: jellyfin-config
@@ -155,6 +158,9 @@ spec:
                 path: ffprobe
         - name: cache
           emptyDir: {}
+        # Must stay in RAM tmpfs: GPU nodes also run etcd on the OS NVMe, and disk transcodes spike etcd commit latency.
+        # Dynamically allocated (0 MB idle). HLS is capped at ~250 MB by ffmpeg-wrapper; 16Gi covers HDHomeRun's raw
+        # SharedHttpStream .ts buffer (~3.5-4 GiB/hr) for a full 3.5-4h game.
         - name: transcode
           emptyDir:
             medium: Memory

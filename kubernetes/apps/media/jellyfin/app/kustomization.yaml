@@ -6,6 +6,8 @@ resources:
   - ./deployment.yaml
   - ./service.yaml
   - ./httproute.yaml
+# Do not disable Flux substitution on jellyfin-config: components/common/labels injects ${APP}
+# into metadata.labels. Escape shell variables in scripts with $$ instead.
 configMapGenerator:
   - name: jellyfin-config
     files:

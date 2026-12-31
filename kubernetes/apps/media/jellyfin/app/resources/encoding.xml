@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <EncodingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <!-- Store transcodes in RAM (/transcode tmpfs) to avoid disk I/O contention with etcd -->
+  <!-- Store transcodes in RAM (/transcode tmpfs) to avoid NVMe I/O contention with etcd.
+       Note: EnableSegmentDeletion/SegmentKeepSeconds only prune VOD; Live TV HLS pruning is handled by ffmpeg-wrapper.sh. -->
   <TranscodingTempPath>/transcode</TranscodingTempPath>
   <EnableSegmentDeletion>true</EnableSegmentDeletion>
   <SegmentKeepSeconds>900</SegmentKeepSeconds>
@@ -19,7 +20,9 @@
   <EnableIntelLowPowerH264HwEncoder>true</EnableIntelLowPowerH264HwEncoder>
   <EnableIntelLowPowerHevcHwEncoder>true</EnableIntelLowPowerHevcHwEncoder>
 
-  <!-- Hardware Decoding Codecs (Alder Lake supports all of these; mpeg2video required to avoid QSV sysmem segfault) -->
+  <!-- Hardware Decoding Codecs (Alder Lake supports all of these).
+       Keep mpeg2video enabled: software MPEG-2 decode feeding system-memory nv12 frames into h264_qsv
+       segfaults (exit code 139) in jellyfin-ffmpeg 7.1.4 + Intel iHD. -->
   <HardwareDecodingCodecs>
     <string>mpeg2video</string>
     <string>mpeg4</string>

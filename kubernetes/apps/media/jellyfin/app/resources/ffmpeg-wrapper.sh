@@ -1,10 +1,10 @@
 #!/bin/sh
-# Wrapper around jellyfin-ffmpeg for Live TV streams:
+# Wrapper around jellyfin-ffmpeg for Live TV streams (VOD/probes exec straight through):
 #  1. Adds +discardcorrupt so corrupt OTA MPEG-TS packets are dropped before
 #     their bogus PTS/DTS can trigger frame-duplication or timestamp lockups.
 #  2. Switches Live TV HLS from unbounded event playlists (-hls_list_size 0)
-#     to a rolling ~90s window with delete_segments so /transcode tmpfs stays
-#     small even during multi-hour 1080i streams.
+#     to a rolling ~90s window (30x3s + 5-segment delete grace) so /transcode
+#     tmpfs stays ~250 MB for HLS instead of growing unbounded on 1080i streams.
 # Note: $$ escapes shell variables for Flux postBuild.substitute.
 case "$*" in
   */LiveTv/LiveStreamFiles/*)
