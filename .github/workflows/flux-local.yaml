@@ -65,6 +65,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+    env:
+      FLUX_LOCAL_MAX_COMMENT_CHARS: "60000"
     strategy:
       matrix:
         resource:
@@ -110,23 +112,96 @@ jobs:
             --sources "flux-system"
             --output-file diff.patch
 
-      - name: Generate Diff
+      - name: Prepare Diff Comment
         id: diff
-        run: |-
-          echo 'diff<<EOF' >> $GITHUB_OUTPUT
-          cat diff.patch >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
 
-      - if: ${{ steps.diff.outputs.diff != '' }}
+          path = Path("diff.patch")
+          text = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+          diff_body = text.rstrip("\n")
+          has_diff = bool(diff_body.strip())
+          max_chars = int(os.environ["FLUX_LOCAL_MAX_COMMENT_CHARS"])
+
+          truncated = False
+          if has_diff:
+              longest = max((len(m.group(0)) for m in re.finditer(r"`+", diff_body)), default=0)
+              fence = "`" * max(3, longest + 1)
+              full_comment = f"{fence}diff\n{diff_body}\n{fence}\n"
+              truncated = len(full_comment) > max_chars
+              if not truncated:
+                  Path("diff-comment.md").write_text(full_comment, encoding="utf-8")
+              print(f"Diff length: {len(diff_body)} chars (truncated={truncated})")
+          else:
+              print("No diff output generated.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"has_diff={'true' if has_diff else 'false'}\n")
+              out.write(f"truncated={'true' if truncated else 'false'}\n")
+          PY
+
+      - name: Upload Full Diff
+        id: upload-diff
+        if: ${{ steps.diff.outputs.truncated == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flux-local-diff-${{ matrix.resource }}
+          path: diff.patch
+          if-no-files-found: error
+
+      - name: Build Truncated Diff Comment
+        if: ${{ steps.diff.outputs.truncated == 'true' }}
+        env:
+          ARTIFACT_NAME: flux-local-diff-${{ matrix.resource }}
+          ARTIFACT_URL: ${{ steps.upload-diff.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          text = Path("diff.patch").read_text(encoding="utf-8", errors="replace")
+          diff_body = text.rstrip("\n")
+          max_chars = int(os.environ["FLUX_LOCAL_MAX_COMMENT_CHARS"])
+          artifact_name = os.environ["ARTIFACT_NAME"]
+          link_url = os.environ.get("ARTIFACT_URL") or os.environ["RUN_URL"]
+
+          longest = max((len(m.group(0)) for m in re.finditer(r"`+", diff_body)), default=0)
+          fence = "`" * max(3, longest + 1)
+
+          notice = (
+              f"> [!NOTE]\n"
+              f"> The rendered diff was truncated ({len(diff_body):,} chars total; comment limit {max_chars:,} chars). "
+              f"Download the full diff from the [`{artifact_name}`]({link_url}) workflow artifact.\n\n"
+          )
+          open_fence = f"{fence}diff\n"
+          trailer = "\n... (truncated; see full diff artifact)"
+          close_fence = f"\n{fence}\n"
+
+          budget = max(0, max_chars - len(notice) - len(open_fence) - len(trailer) - len(close_fence))
+          snippet = diff_body[:budget]
+          last_nl = snippet.rfind("\n")
+          if last_nl >= len(snippet) // 2:
+              snippet = snippet[:last_nl]
+          snippet = snippet.rstrip("\n")
+
+          comment = f"{notice}{open_fence}{snippet}{trailer}{close_fence}"
+          assert len(comment) <= max_chars, f"Comment length {len(comment)} exceeds limit {max_chars}"
+          Path("diff-comment.md").write_text(comment, encoding="utf-8")
+          print(f"Wrote truncated comment: {len(comment)} chars (from {len(diff_body)} chars)")
+          PY
+
+      - if: ${{ steps.diff.outputs.has_diff == 'true' }}
         name: Add Comment
         uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           header: ${{ github.event.pull_request.number }}/kubernetes/${{ matrix.resource }}
-          message: |-
-            ```diff
-            ${{ steps.diff.outputs.diff }}
-            ```
+          path: diff-comment.md
 
   success:
     if: ${{ !cancelled() }}
