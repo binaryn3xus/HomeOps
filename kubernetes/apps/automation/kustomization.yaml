@@ -11,5 +11,7 @@ resources:
   - ./esphome/ks.yaml
   - ./home-assistant/ks.yaml
   - ./mosquitto/ks.yaml
+  - ./wyoming-piper/ks.yaml
+  - ./wyoming-whisper/ks.yaml
   - ./zigbee/ks.yaml
   - ./zwave/ks.yaml

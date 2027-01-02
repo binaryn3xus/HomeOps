@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apps/deployment_v1.json
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wyoming-whisper
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: docker.io/rhasspy/wyoming-whisper:3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
+          args:
+            - --stt-library
+            - faster-whisper
+            - --model
+            - base-int8
+            - --language
+            - en
+            - --beam-size
+            - "1"
+          env:
+            - name: TZ
+              value: America/New_York
+            - name: HOME
+              value: /data
+            - name: HF_HOME
+              value: /data
+            - name: XDG_CACHE_HOME
+              value: /data
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          ports:
+            - name: wyoming
+              containerPort: 10300
+              protocol: TCP
+          startupProbe:
+            exec:
+              command:
+                - /usr/src/.venv/bin/python3
+                - -m
+                - wyoming_faster_whisper.health_check
+                - --timeout
+                - "5"
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: wyoming
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - /usr/src/.venv/bin/python3
+                - -m
+                - wyoming_faster_whisper.health_check
+                - --timeout
+                - "10"
+            periodSeconds: 30
+            timeoutSeconds: 15
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 4000m
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wyoming-whisper-data
+        - name: tmp
+          emptyDir: {}

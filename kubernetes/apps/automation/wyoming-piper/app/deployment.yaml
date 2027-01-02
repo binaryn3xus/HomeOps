@@ -1,0 +1,92 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/apps/deployment_v1.json
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wyoming-piper
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: docker.io/rhasspy/wyoming-piper:2.5.7@sha256:c20e2b4db66e4deafab706bc9200243f6848e87d42e17aa9c7c22b7f8b9d7020
+          args:
+            - --voice
+            - en_US-lessac-medium
+          env:
+            - name: TZ
+              value: America/New_York
+            - name: HOME
+              value: /data
+            - name: XDG_CACHE_HOME
+              value: /data
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          ports:
+            - name: wyoming
+              containerPort: 10200
+              protocol: TCP
+          startupProbe:
+            exec:
+              command:
+                - /usr/src/.venv/bin/python3
+                - -m
+                - wyoming_piper.health_check
+                - --timeout
+                - "5"
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: wyoming
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - /usr/src/.venv/bin/python3
+                - -m
+                - wyoming_piper.health_check
+                - --timeout
+                - "10"
+            periodSeconds: 30
+            timeoutSeconds: 15
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 2000m
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wyoming-piper-data
+        - name: tmp
+          emptyDir: {}
