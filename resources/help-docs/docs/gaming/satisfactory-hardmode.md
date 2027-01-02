@@ -14,15 +14,15 @@ Welcome to the **UNSC-Gauntlet** Satisfactory Hardmode dedicated server! Built f
 
 ## 📋 Server Connection Info
 
-| Detail | Recommended Value | Direct Fallback |
-| :--- | :--- | :--- |
-| **Server Name** | `UNSC-Gauntlet` | — |
-| **Address** | `satisfactory-hardmode.unscfleet.com:7779` | `100.64.36.88:7779` |
-| **Ports** | `7779` (Game UDP/TCP & HTTPS API) & `8890` (Reliable Messaging TCP) | Same |
-| **Platform** | Steam & Epic Games Store (Crossplay Enabled) | Crossplay Enabled |
-| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) | [Tailscale Guide](tailscale.md) |
-| **Save & Mod Portal** | [satisfactory-hardmode-saves.unscfleet.com](https://satisfactory-hardmode-saves.unscfleet.com) | Live `.smmprofile`, Mod List & Saves |
-| **SMM Profile Download** | [UNSC-Gauntlet.smmprofile](https://satisfactory-hardmode-saves.unscfleet.com/UNSC-Gauntlet.smmprofile) | One-Click SMM Import |
+| Detail | Value |
+| :--- | :--- |
+| **Server Name** | `UNSC-Gauntlet` |
+| **Address** | `satisfactory-hardmode.unscfleet.com:7779` |
+| **Ports** | `7779` (Game UDP/TCP & HTTPS API) & `8890` (Reliable Messaging TCP) |
+| **Platform** | Steam & Epic Games Store (Crossplay Enabled) |
+| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) — [Tailscale Guide](tailscale.md) |
+| **Save & Mod Portal** | [satisfactory-hardmode-saves.unscfleet.com](https://satisfactory-hardmode-saves.unscfleet.com) |
+| **SMM Profile Download** | [UNSC-Gauntlet.smmprofile](https://satisfactory-hardmode-saves.unscfleet.com/UNSC-Gauntlet.smmprofile) |
 
 ---
 
@@ -127,9 +127,8 @@ The table below automatically fetches the currently installed mods and versions 
 4. **Add Server:** Click **Add Server** in the lower-left corner.
 5. In the **Address** field, enter:
    ```text
-   satisfactory-hardmode.unscfleet.com:7779
+   satisfactory-hardmode.unscfleet.com
    ```
-   *(Or enter the direct Tailscale IP: `100.64.36.88:7779`)*.
 6. In the **Port** field, enter `7779`.
 7. Click **Confirm**.
 8. The server will display as online: **UNSC-Gauntlet**. Select it and click **Join Game**!
@@ -173,7 +172,7 @@ Satisfactory transfers substantial simulation data over the network. Configure t
        Test-NetConnection satisfactory-hardmode.unscfleet.com -Port 7779
        ```
        If it fails, disconnect and reconnect Tailscale in your system tray to refresh your session keys.
-    2. **Try Direct Tailscale IP:** In Server Manager, add the server using `100.64.36.88:7779`.
+    2. **Use the Hostname (Not Raw IP):** Always add the server using `satisfactory-hardmode.unscfleet.com` so the Let's Encrypt TLS certificate validates cleanly. If you previously added it by IP, delete the old entry in Server Manager and re-add `satisfactory-hardmode.unscfleet.com` on port `7779`.
     3. **Verify Port:** Make sure you specified port `7779` (Vanilla is on `7777`, Modded is on `7778`, and Hardmode is on `7779`).
     4. **System Status:** Check **[status.unscfleet.com](https://status.unscfleet.com)** to verify the server container is healthy.
 

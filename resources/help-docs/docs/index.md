@@ -90,7 +90,7 @@ Access our high-definition libraries for 4K movies, television series, audiobook
 
 | Service | Category | Connection Address / URL | Access Requirements |
 | :--- | :--- | :--- | :--- |
-| **Tailscale** | Network Gateway | `100.64.36.88` (`unsc-gaming`) | Free Tailscale account + Machine Share |
+| **Tailscale** | Network Gateway | `unsc-gaming` | Free Tailscale account + Machine Share |
 | **Satisfactory (Vanilla)** | Game Server | `satisfactory.unscfleet.com:7777` | Tailscale connected |
 | **Satisfactory (Modded)** | Game Server | `satisfactory-modded.unscfleet.com:7778` | Tailscale connected + SMM Mods |
 | **Satisfactory (Hardmode)** | Game Server | `satisfactory-hardmode.unscfleet.com:7779` | Tailscale connected + SMM Mods |

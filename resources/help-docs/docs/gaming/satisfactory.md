@@ -14,14 +14,14 @@ Welcome to the **UNSC-Foundry (Project-MJOLNIR)** Satisfactory 1.0 dedicated ser
 
 ## 📋 Server Connection Info
 
-| Detail | Recommended Value | Direct Fallback |
-| :--- | :--- | :--- |
-| **Server Name** | `UNSC-Foundry` | — |
-| **Address** | `satisfactory.unscfleet.com:7777` | `100.64.36.88:7777` |
-| **Ports** | `7777` (Game UDP/TCP) & `8888` (HTTPS API) | Same |
-| **Platform** | Steam & Epic Games Store (Crossplay Enabled) | Crossplay Enabled |
-| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) | [Tailscale Guide](tailscale.md) |
-| **Save Downloader & Map** | [satisfactory-saves.unscfleet.com](https://satisfactory-saves.unscfleet.com) | Direct Web Portal |
+| Detail | Value |
+| :--- | :--- |
+| **Server Name** | `UNSC-Foundry` |
+| **Address** | `satisfactory.unscfleet.com:7777` |
+| **Ports** | `7777` (Game UDP/TCP & HTTPS API) & `8888` (Reliable Messaging TCP) |
+| **Platform** | Steam & Epic Games Store (Crossplay Enabled) |
+| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) — [Tailscale Guide](tailscale.md) |
+| **Save Downloader & Map** | [satisfactory-saves.unscfleet.com](https://satisfactory-saves.unscfleet.com) |
 
 ---
 
@@ -33,13 +33,11 @@ Welcome to the **UNSC-Foundry (Project-MJOLNIR)** Satisfactory 1.0 dedicated ser
 4. Click **Add Server** in the lower-left corner.
 5. In the **Address** field, enter:
    ```text
-   satisfactory.unscfleet.com:7777
+   satisfactory.unscfleet.com
    ```
-   *(Or enter the direct Tailscale IP: `100.64.36.88:7777`)*.
 6. In the **Port** field, leave as `7777`.
 7. Click **Confirm**.
-8. If prompted about an untrusted or self-signed certificate, click **Accept / Confirm** (see certificate details below).
-9. The server will display as online: **UNSC-Foundry**. Select it and click **Join Game**!
+8. The server will display as online: **UNSC-Foundry**. Select it and click **Join Game**!
 
 ---
 
@@ -69,24 +67,20 @@ Satisfactory 1.0 transfers significant factory simulation data over the network.
 
 ---
 
-## 🔐 TLS Certificate Prompt
+## 🔐 TLS Certificate Verification
 
-Satisfactory 1.0 utilizes TLS encryption on port `8888` for all dedicated server management and authentication traffic. 
+Satisfactory dedicated servers use TLS encryption on the HTTPS API port (`7777`). Our server uses a trusted **Let's Encrypt** certificate issued specifically for `satisfactory.unscfleet.com`.
 
-When you add `satisfactory.unscfleet.com` for the first time, Satisfactory displays a security notice indicating that the server certificate is self-signed:
-
-1. Verify that the server name reads **UNSC-Foundry**.
-2. Click **Accept / Confirm Certificate**.
-3. You will not be prompted again on that device unless the server certificate renews.
+- Always connect using the hostname **`satisfactory.unscfleet.com`** (not a raw IP address) so TLS verification succeeds automatically without certificate mismatch errors.
 
 ---
 
 ## 🛠️ Troubleshooting & FAQ
 
 ??? question "Server Manager shows 'Server Offline' or fails to connect"
-    1. **Tailscale Connection:** Confirm that Tailscale is connected and that running `tailscale ping 100.64.36.88` returns a pong.
-    2. **Try Direct IP:** In Server Manager, delete the existing entry and re-add using `100.64.36.88:7777`.
-    3. **Port Check:** Verify you included `:7777` in the address field.
+    1. **Tailscale Connection:** Confirm that Tailscale is connected and that running `tailscale ping unsc-gaming` returns a pong.
+    2. **Verify Hostname & Port:** Make sure you added the server using `satisfactory.unscfleet.com` and port `7777` (connecting via a raw IP address will fail TLS certificate verification).
+    3. **Refresh Cached Entry:** If you previously added this server by IP, delete the old entry in Server Manager and re-add `satisfactory.unscfleet.com` on port `7777`.
     4. **System Status:** Check **[status.unscfleet.com](https://status.unscfleet.com)** to ensure the container is healthy and not restarting for a backup.
 
 ??? question "Error: 'Version Mismatch (Server: X, Client: Y)'"

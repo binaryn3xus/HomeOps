@@ -11,14 +11,14 @@ Welcome to the **UNSC-Palworld** dedicated server! Explore the Palpagos Islands,
 
 ## 📋 Server Connection Info
 
-| Detail | Recommended Value | Direct Fallback |
-| :--- | :--- | :--- |
-| **Server Name** | `UNSC-Palworld` | — |
-| **Direct Address** | `palworld.unscfleet.com:8211` | `100.64.36.88:8211` |
-| **Port** | `8211` (UDP) | `8211` (UDP) |
-| **Platform** | Steam (PC) | Steam (PC) |
-| **Web Dashboard** | [palworld-dashboard.unscfleet.com](https://palworld-dashboard.unscfleet.com) | Live Stats & Online Players |
-| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) | [Tailscale Guide](tailscale.md) |
+| Detail | Value |
+| :--- | :--- |
+| **Server Name** | `UNSC-Palworld` |
+| **Direct Address** | `palworld.unscfleet.com:8211` |
+| **Port** | `8211` (UDP) |
+| **Platform** | Steam (PC) |
+| **Web Dashboard** | [palworld-dashboard.unscfleet.com](https://palworld-dashboard.unscfleet.com) |
+| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) — [Tailscale Guide](tailscale.md) |
 
 ---
 
@@ -32,7 +32,6 @@ Welcome to the **UNSC-Palworld** dedicated server! Explore the Palpagos Islands,
    ```text
    palworld.unscfleet.com:8211
    ```
-   *(Or enter the direct Tailscale IP: `100.64.36.88:8211`)*.
 6. Click **Connect**!
 
 !!! tip "Remembering the Address"
@@ -56,10 +55,9 @@ We host a live server dashboard displaying real-time metrics, server health, and
 ## 🛠️ Troubleshooting & FAQ
 
 ??? question "Error: 'Failed to connect to the server' / 'Connection timed out'"
-    1. **Check Tailscale:** Verify Tailscale is running and connected. Run `tailscale ping 100.64.36.88` to verify network reachability.
-    2. **Check Port Number:** Ensure you typed `:8211` at the end of the address. The default box sometimes clears the port.
-    3. **Try Direct IP:** Enter `100.64.36.88:8211` directly into the input box instead of the domain name.
-    4. **Server Rebooting:** Palworld dedicated servers undergo periodic memory maintenance. Check **[palworld-dashboard.unscfleet.com](https://palworld-dashboard.unscfleet.com)** or **[status.unscfleet.com](https://status.unscfleet.com)** to check if the server is in the middle of a restart.
+    1. **Check Tailscale:** Verify Tailscale is running and connected. Run `tailscale ping unsc-gaming` to verify network reachability.
+    2. **Check Port Number:** Ensure you typed `:8211` at the end of `palworld.unscfleet.com:8211`. The default box sometimes clears the port.
+    3. **Server Rebooting:** Palworld dedicated servers undergo periodic memory maintenance. Check **[palworld-dashboard.unscfleet.com](https://palworld-dashboard.unscfleet.com)** or **[status.unscfleet.com](https://status.unscfleet.com)** to check if the server is in the middle of a restart.
 
 ??? question "Black screen or infinite loading upon connecting"
     1. **Restart Palworld:** Close Palworld completely from Steam and relaunch.

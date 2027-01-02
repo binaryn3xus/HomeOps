@@ -14,15 +14,15 @@ Welcome to the **UNSC-Section-III** Satisfactory dedicated server! This instance
 
 ## 📋 Server Connection Info
 
-| Detail | Recommended Value | Direct Fallback |
-| :--- | :--- | :--- |
-| **Server Name** | `UNSC-Section-III` | — |
-| **Address** | `satisfactory-modded.unscfleet.com:7778` | `100.64.36.88:7778` |
-| **Ports** | `7778` (Game UDP/TCP & HTTPS API) & `8889` (Reliable Messaging TCP) | Same |
-| **Platform** | Steam & Epic Games Store (Crossplay Enabled) | Crossplay Enabled |
-| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) | [Tailscale Guide](tailscale.md) |
-| **Save & Mod Portal** | [satisfactory-modded-saves.unscfleet.com](https://satisfactory-modded-saves.unscfleet.com) | Live `.smmprofile`, Mod List & Saves |
-| **SMM Profile Download** | [UNSC-Section-III.smmprofile](https://satisfactory-modded-saves.unscfleet.com/UNSC-Section-III.smmprofile) | One-Click SMM Import |
+| Detail | Value |
+| :--- | :--- |
+| **Server Name** | `UNSC-Section-III` |
+| **Address** | `satisfactory-modded.unscfleet.com:7778` |
+| **Ports** | `7778` (Game UDP/TCP & HTTPS API) & `8889` (Reliable Messaging TCP) |
+| **Platform** | Steam & Epic Games Store (Crossplay Enabled) |
+| **Network Prerequisite** | Tailscale connected (`unsc-gaming`) — [Tailscale Guide](tailscale.md) |
+| **Save & Mod Portal** | [satisfactory-modded-saves.unscfleet.com](https://satisfactory-modded-saves.unscfleet.com) |
+| **SMM Profile Download** | [UNSC-Section-III.smmprofile](https://satisfactory-modded-saves.unscfleet.com/UNSC-Section-III.smmprofile) |
 
 ---
 
@@ -127,9 +127,8 @@ The table below automatically fetches the currently installed mods and versions 
 4. **Add Server:** Click **Add Server** in the lower-left corner.
 5. In the **Address** field, enter:
    ```text
-   satisfactory-modded.unscfleet.com:7778
+   satisfactory-modded.unscfleet.com
    ```
-   *(Or enter the direct Tailscale IP: `100.64.36.88:7778`)*.
 6. In the **Port** field, enter `7778`.
 7. Click **Confirm**.
 8. The server will display as online: **UNSC-Section-III**. Select it and click **Join Game**!
@@ -173,8 +172,8 @@ Satisfactory transfers substantial simulation data over the network. Configure t
        Test-NetConnection satisfactory-modded.unscfleet.com -Port 7778
        ```
        If it fails, disconnect and reconnect Tailscale in your system tray to refresh your session keys.
-    2. **Try Direct Tailscale IP:** In Server Manager, add the server using `100.64.36.88:7778`.
-    3. **Verify Port:** Make sure you specified port `7778` (the vanilla server is on `7777`, while this modded server is on `7778`).
+    2. **Use the Hostname (Not Raw IP):** Always add the server using `satisfactory-modded.unscfleet.com` so the Let's Encrypt TLS certificate validates cleanly. If you previously added it by IP, delete the old entry in Server Manager and re-add `satisfactory-modded.unscfleet.com` on port `7778`.
+    3. **Verify Port:** Make sure you specified port `7778` (Vanilla is on `7777`, Modded is on `7778`, and Hardmode is on `7779`).
     4. **System Status:** Check **[status.unscfleet.com](https://status.unscfleet.com)** to verify the server container is healthy.
 
 ??? question "Error: 'Version Mismatch (Server: X, Client: Y)'"

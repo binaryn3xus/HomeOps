@@ -11,20 +11,19 @@ Welcome to the **UNSC Minecraft** dedicated survival server! Venture into our sh
 
 ## 📋 Server Connection Info
 
-| Detail | Recommended Value | Direct Fallback |
-| :--- | :--- | :--- |
-| **Server Name** | `UNSC Minecraft` | — |
-| **Server Address** | `minecraft.unscfleet.com` | `100.64.36.88` |
-| **Tailscale MagicDNS** | `unsc-gaming` | — |
-| **Port** | `25565` *(Default Java Port)* | `25565` |
-| **Game Edition** | **Minecraft: Java Edition** (Latest) | Java Edition (Latest) |
-| **World Name** | `Valley-of-Vanilla` | `Valley-of-Vanilla` |
-| **Difficulty** | Normal | Normal |
-| **Server MOTD** | `Powered by BinaryNexus` | `Powered by BinaryNexus` |
-| **Access Gate** | **Whitelist Required** (Paid Account) | Whitelist Required |
+| Detail | Value |
+| :--- | :--- |
+| **Server Name** | `UNSC Minecraft` |
+| **Server Address** | `minecraft.unscfleet.com` |
+| **Port** | `25565` *(Default Java Port)* |
+| **Game Edition** | **Minecraft: Java Edition** (Latest) |
+| **World Name** | `Valley-of-Vanilla` |
+| **Difficulty** | Normal |
+| **Server MOTD** | `Powered by BinaryNexus` |
+| **Access Gate** | **Whitelist Required** (Paid Account) |
 
 !!! tip "Port 25565 is Automatic"
-    Because our server operates on the default Minecraft Java port `25565`, you do **not** need to append `:25565` in the server address box. Simply entering `minecraft.unscfleet.com` (or `100.64.36.88`) works out of the box!
+    Because our server operates on the default Minecraft Java port `25565`, you do **not** need to append `:25565` in the server address box. Simply entering `minecraft.unscfleet.com` works out of the box!
 
 ---
 
@@ -38,7 +37,6 @@ Welcome to the **UNSC Minecraft** dedicated survival server! Venture into our sh
    ```text
    minecraft.unscfleet.com
    ```
-   *(Alternatively, enter `100.64.36.88`)*.
 6. Click **Done**.
 7. Select **UNSC Minecraft** from your multiplayer list (you'll see the MOTD `Powered by BinaryNexus`) and click **Join Server**!
 
@@ -98,11 +96,8 @@ While the standard vanilla Minecraft launcher works seamlessly, modern client op
 
 ??? question "Error: 'Failed to connect: Connection refused' or 'Unknown host'"
     1. Confirm that **Tailscale** is running and toggled to **Connected** on your computer.
-    2. Test connection by running `tailscale ping 100.64.36.88` in your terminal.
-    3. If DNS fails to resolve `minecraft.unscfleet.com`, change your server address in Minecraft directly to:
-       ```text
-       100.64.36.88
-       ```
+    2. Test connection by running `tailscale ping unsc-gaming` in your terminal.
+    3. Verify your device's DNS can resolve `minecraft.unscfleet.com` (check that no conflicting VPN or custom DNS is blocking resolution).
 
 ??? question "Error: 'Connection timed out: getsockopt' or long join screen"
     - The server may be waking up from empty-server sleep mode. Wait 15 seconds, return to the multiplayer server list, refresh, and try connecting again.

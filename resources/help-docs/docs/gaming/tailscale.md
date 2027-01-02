@@ -93,10 +93,12 @@ Once you receive replies, you are connected and ready to jump into any game!
     - If prompted by Windows Defender Firewall, check **Allow on Private and Public networks**.
     - In Windows Settings → Network & Internet → Tailscale, ensure network profile type is set to **Private**.
 
-??? question "Can I use the hostname or do I need the IP?"
-    Both work!
-    - **MagicDNS Hostname:** `unsc-gaming`
-    - **Fully Qualified Domain:** `satisfactory.unscfleet.com`, `satisfactory-modded.unscfleet.com`, `satisfactory-hardmode.unscfleet.com`, `palworld.unscfleet.com`, `minecraft.unscfleet.com`
-    - **Direct Tailscale IP:** `100.64.36.88`
-    
-    If your computer has custom DNS servers that prevent domain name resolution over Tailscale, you can always enter the Direct Tailscale IP (`100.64.36.88`) directly in your game client.
+??? question "Should I use the hostname or the Tailscale IP?"
+    **Always use the `*.unscfleet.com` hostname** listed on each game's guide:
+    - `satisfactory.unscfleet.com` (Port `7777`)
+    - `satisfactory-modded.unscfleet.com` (Port `7778`)
+    - `satisfactory-hardmode.unscfleet.com` (Port `7779`)
+    - `palworld.unscfleet.com:8211`
+    - `minecraft.unscfleet.com`
+
+    All Satisfactory servers enforce **Let's Encrypt TLS certificates** tied to their hostnames, so connecting with a raw IP address will fail TLS verification. Only use `100.64.36.88` for `tailscale ping` connectivity troubleshooting.
