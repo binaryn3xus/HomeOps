@@ -39,16 +39,16 @@ spec:
       port: 8889
       targetPort: 8889
       protocol: TCP
-    # Satisfactory Test (UNSC-Proving-Grounds)
-    - name: satisfactory-test-udp
+    # Satisfactory Hardmode (UNSC-Gauntlet)
+    - name: satisfactory-hardmode-udp
       port: 7779
       targetPort: 7779
       protocol: UDP
-    - name: satisfactory-test-tcp
+    - name: satisfactory-hardmode-tcp
       port: 7779
       targetPort: 7779
       protocol: TCP
-    - name: satisfactory-test-api
+    - name: satisfactory-hardmode-api
       port: 8890
       targetPort: 8890
       protocol: TCP

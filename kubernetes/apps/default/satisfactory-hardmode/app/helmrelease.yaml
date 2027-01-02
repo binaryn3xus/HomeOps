@@ -3,12 +3,12 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: satisfactory-test
+  name: satisfactory-hardmode
 spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
-    name: satisfactory-test
+    name: satisfactory-hardmode
   install:
     remediation:
       retries: -1
@@ -18,7 +18,7 @@ spec:
       retries: 3
   values:
     podAnnotations:
-      secret.reloader.stakater.com/reload: satisfactory-test-secrets
+      secret.reloader.stakater.com/reload: satisfactory-hardmode-secrets
 
     nodeSelector:
       sku: gaming
@@ -30,7 +30,7 @@ spec:
 
     server:
       config:
-        serverName: "UNSC-Proving-Grounds"
+        serverName: "UNSC-Gauntlet"
         gamePort: 7779
         messagingPort: 8890
         maxPlayers: 8
@@ -53,39 +53,40 @@ spec:
     mods:
       enabled: true
       strictMode: true
-      profileName: "UNSC-Proving-Grounds"
+      profileName: "UNSC-Gauntlet"
       updatePolicy: "always"
       items:
         - ref: BlueprintHighlighted
           version: latest
-        - ref: BoomBoxPlus
+        - ref: CurveBuilder
           version: latest
         - ref: DaisyChainEverything
           version: latest
-        - ref: DirectToSplitter
+        - ref: DepotSorter
+          version: latest
+        - ref: FactoryAtlas
           version: latest
         - ref: FasterManualCraftingRedux
           version: latest
-        - ref: FicsitRemoteMonitoring
+        - ref: FocusSearchBox
+          version: latest
+        - ref: InfiniteDismantle
           version: latest
         - ref: InfiniteNudge
           version: latest
         - ref: InfiniteZoop
           version: latest
-        - ref: ModUpdateNotifier
+        - ref: RewardShop
           version: latest
-        - ref: NoFuel
-          version: latest
-        - ref: NoHoverPackDrift
+        - ref: SkyUI
           version: latest
 
     portal:
       enabled: true
       port: 8081
       onlinePioneers: "private"
-      frmApiUrl: "http://127.0.0.1:8080"
       adminPassword:
-        existingSecret: satisfactory-test-secrets
+        existingSecret: satisfactory-hardmode-secrets
         secretKey: ADMIN_PASSWORD
       route:
         enabled: true
@@ -94,7 +95,7 @@ spec:
             namespace: network
             sectionName: https
         hostnames:
-          - satisfactory-test-saves.unscfleet.com
+          - satisfactory-hardmode-saves.unscfleet.com
       serviceMonitor:
         enabled: true
 
@@ -103,15 +104,15 @@ spec:
         type: LoadBalancer
         annotations:
           lbipam.cilium.io/ips: "10.0.30.44"
-          external-dns.kubernetes.io/hostname: "satisfactory-test.unscfleet.com"
-          external-dns.alpha.kubernetes.io/hostname: "satisfactory-test.unscfleet.com"
+          external-dns.kubernetes.io/hostname: "satisfactory-hardmode.unscfleet.com"
+          external-dns.alpha.kubernetes.io/hostname: "satisfactory-hardmode.unscfleet.com"
 
     tls:
       certManager:
         enabled: true
-        commonName: satisfactory-test.unscfleet.com
+        commonName: satisfactory-hardmode.unscfleet.com
         dnsNames:
-          - satisfactory-test.unscfleet.com
+          - satisfactory-hardmode.unscfleet.com
         issuerRef:
           name: letsencrypt-production
           kind: ClusterIssuer
@@ -131,4 +132,4 @@ spec:
       nfs:
         server: "10.0.30.4"
         path: "/volume1/Media"
-        targetSubDir: "Gaming/Satisfactory-Test"
+        targetSubDir: "Gaming/Satisfactory-Hardmode"

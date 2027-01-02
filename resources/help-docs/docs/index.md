@@ -36,6 +36,12 @@ All dedicated game servers run within our private high-performance gaming enviro
 
     Join **UNSC-Section-III**. Community mods via SMM, quality-of-life tweaks, and interactive map.
 
+-   :material-skull-crossbones:{ .lg .middle } **[Satisfactory (Hardmode)](gaming/satisfactory-hardmode.md)**
+
+    ---
+
+    Join **UNSC-Gauntlet**. High-stakes hardmode world via SMM with custom difficulty mods and live save portal.
+
 -   :material-paw:{ .lg .middle } **[Palworld Server](gaming/palworld.md)**
 
     ---
@@ -87,6 +93,7 @@ Access our high-definition libraries for 4K movies, television series, audiobook
 | **Tailscale** | Network Gateway | `100.64.36.88` (`unsc-gaming`) | Free Tailscale account + Machine Share |
 | **Satisfactory (Vanilla)** | Game Server | `satisfactory.unscfleet.com:7777` | Tailscale connected |
 | **Satisfactory (Modded)** | Game Server | `satisfactory-modded.unscfleet.com:7778` | Tailscale connected + SMM Mods |
+| **Satisfactory (Hardmode)** | Game Server | `satisfactory-hardmode.unscfleet.com:7779` | Tailscale connected + SMM Mods |
 | **Palworld** | Game Server | `palworld.unscfleet.com:8211` | Tailscale connected |
 | **Minecraft** | Game Server | `minecraft.unscfleet.com` | Whitelist approved + Tailscale connected |
 | **Plex** | Media | [plex.unscfleet.com](https://plex.unscfleet.com) | Free Plex account + Library invitation |

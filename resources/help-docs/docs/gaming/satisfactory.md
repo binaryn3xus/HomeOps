@@ -7,8 +7,8 @@ Welcome to the **UNSC-Foundry (Project-MJOLNIR)** Satisfactory 1.0 dedicated ser
     
     Before attempting to join, verify that Tailscale is connected on your device and that you have accepted the `unsc-gaming` machine share. See the **[Tailscale Setup Guide](tailscale.md)** for connection instructions.
 
-!!! info "Looking for our Modded Server?"
-    We also host a dedicated modded Satisfactory instance with quality-of-life mods and custom tools! Check out the **[UNSC-Section-III Modded Guide](satisfactory-modded.md)**.
+!!! info "Looking for our Modded Servers?"
+    We also host our standard QoL modded server (**[UNSC-Section-III](satisfactory-modded.md)**) and our hardmode challenge server (**[UNSC-Gauntlet](satisfactory-hardmode.md)**).
 
 ---
 

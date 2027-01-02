@@ -87,15 +87,15 @@ spec:
       protocol: TCP
       port: 8889
       allowedRoutes: *same-namespace
-    - name: satisfactory-test-udp
+    - name: satisfactory-hardmode-udp
       protocol: UDP
       port: 7779
       allowedRoutes: *same-namespace
-    - name: satisfactory-test-tcp
+    - name: satisfactory-hardmode-tcp
       protocol: TCP
       port: 7779
       allowedRoutes: *same-namespace
-    - name: satisfactory-test-api
+    - name: satisfactory-hardmode-api
       protocol: TCP
       port: 8890
       allowedRoutes: *same-namespace

@@ -21,7 +21,7 @@ spec:
       providerSpecific:
         - name: cloudflare/proxied
           value: "false"
-    - dnsName: "satisfactory-test.unscfleet.com"
+    - dnsName: "satisfactory-hardmode.unscfleet.com"
       recordType: A
       targets:
         - "100.64.36.88"

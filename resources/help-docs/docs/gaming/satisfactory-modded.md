@@ -7,8 +7,8 @@ Welcome to the **UNSC-Section-III** Satisfactory dedicated server! This instance
     
     Before attempting to join, verify that Tailscale is connected on your device and that you have accepted the `unsc-gaming` machine share. See the **[Tailscale Setup Guide](tailscale.md)** for connection instructions.
 
-!!! info "Looking for our Vanilla Server?"
-    If you are looking for our pure vanilla 1.0 server without any mods, see the **[UNSC-Foundry Guide](satisfactory.md)**.
+!!! info "Looking for our Other Satisfactory Servers?"
+    We also host our pure vanilla 1.0 server (**[UNSC-Foundry](satisfactory.md)**) and our hardmode challenge server (**[UNSC-Gauntlet](satisfactory-hardmode.md)**).
 
 ---
 

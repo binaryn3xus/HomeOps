@@ -88,43 +88,43 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: UDPRoute
 metadata:
-  name: satisfactory-test-udp
+  name: satisfactory-hardmode-udp
   namespace: default
 spec:
   parentRefs:
     - name: unsc-gaming-proxy
-      sectionName: satisfactory-test-udp
+      sectionName: satisfactory-hardmode-udp
   rules:
     - backendRefs:
-        - name: satisfactory-test
+        - name: satisfactory-hardmode
           port: 7779
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: TCPRoute
 metadata:
-  name: satisfactory-test-tcp
+  name: satisfactory-hardmode-tcp
   namespace: default
 spec:
   parentRefs:
     - name: unsc-gaming-proxy
-      sectionName: satisfactory-test-tcp
+      sectionName: satisfactory-hardmode-tcp
   rules:
     - backendRefs:
-        - name: satisfactory-test
+        - name: satisfactory-hardmode
           port: 7779
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: TCPRoute
 metadata:
-  name: satisfactory-test-api
+  name: satisfactory-hardmode-api
   namespace: default
 spec:
   parentRefs:
     - name: unsc-gaming-proxy
-      sectionName: satisfactory-test-api
+      sectionName: satisfactory-hardmode-api
   rules:
     - backendRefs:
-        - name: satisfactory-test
+        - name: satisfactory-hardmode
           port: 8890
 ---
 apiVersion: gateway.networking.k8s.io/v1
